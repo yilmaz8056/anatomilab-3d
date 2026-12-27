@@ -563,6 +563,12 @@
     ctx.fillStyle = 'rgba(39,211,195,0.85)';
     ctx.font = 'bold 9px Consolas, monospace';
     ctx.fillText(win === 'mri' ? 'MR T2 SE' : 'CT 120kVp', 5, 11);
+    const wlTag = win === 'bone' ? 'W2000/L400' : (win === 'lung' ? 'W1500/L-600' : (win === 'mri' ? 'TR3200/TE90' : 'W400/L40'));
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(148,163,184,0.82)';
+    ctx.fillText(`${wlTag}`, W - 5, 11);
+    ctx.fillText('ST:1.5mm', W - 5, H - 5);
+    ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(203,213,225,0.78)';
     ctx.fillText(`Pos:${mm}mm`, 5, H - 5);
     const dirs = sliceAxis === 'x' ? ['L', 'R', 'D', 'V'] : (sliceAxis === 'y' ? ['Cd', 'Cr', 'L', 'R'] : ['Cd', 'Cr', 'D', 'V']);
@@ -1138,6 +1144,7 @@
       ['💓', 'ICU Vital Monitör (EKG / SpO₂ / EtCO₂)', 'Gerçek zamanlı yoğun bakım dalga izleri', 'Pro Modül', () => toggleMon(true)],
       ['🪒', 'Sanal Katman Soyma Bistürisi', 'Tıklayarak katman kaldır veya şeffaflaştır', 'Pro Modül', () => togglePeel(true)],
       ['🏥', 'OSCE Klinik Vaka & Ayırıcı Tanı', '6 gerçekçi vaka: organ bul + protokol seç', 'Sınav', () => toggleOsce(true)],
+      ['💊', 'Acil Doz & Sıvı Hesaplayıcı', 'Türe özgü sıvı bolusu, Furosemid, Lidokain, Adrenalin', 'Klinik', () => toggleDoseModal(true)],
       ['🔗', '3B Klinik Görünüm Bağlantısını Paylaş', 'Kamera, katman, tema ve patoloji URL kopyala', 'Paylaş', shareCurrentView],
       ['⌨️', 'Klavye Kısayolları Rehberi (?)', 'Hızlı tuşlar ve profesyonel kullanım ipuçları', 'Yardım', () => toggleHelp(true)],
       ['📡', 'Sanal Ultrasonografi (USG)', 'B-Mod & Renkli Doppler', 'Araç', () => A.toggleUsg(true)],
@@ -1301,6 +1308,90 @@
     return true;
   }
 
+  /* ---------- 💊 Türe Özgü Acil Doz & Sıvı Hesaplayıcı ---------- */
+  const DOSE_DEFAULTS = { dog: 18, cat: 4.5, horse: 500, cow: 600, eagle: 4.5, fish: 1.5 };
+  function renderDoseTable(kgRaw) {
+    const an = A.getCurAnimal();
+    const id = (an && an.id) || 'dog';
+    const kg = Math.max(0.2, Math.min(1200, Number(kgRaw) || DOSE_DEFAULTS[id] || 18));
+    if ($('#doseSpecies')) $('#doseSpecies').textContent = an ? `${an.em} ${an.name}` : 'Köpek';
+    const warnEl = $('#doseWarn');
+    if (warnEl) {
+      if (id === 'cat') {
+        warnEl.textContent = '⚠️ KEDİ GÜVENLİK UYARISI: IV Lidokain kedilerde şiddetli kardiyotoksisite ve konvülsiyon riski taşır; kullanmaktan kaçının. Ayrıca sıvı yüklemesine karşı bolus 10 mL/kg ile sınırlandırılmıştır.';
+        warnEl.classList.remove('hide');
+      } else if (id === 'horse') {
+        warnEl.textContent = '⚠️ AT GÜVENLİK UYARISI: Atropin ileus/kolik riski nedeniyle yalnızca yaşamı tehdit eden bradikardide dikkatle uygulanır.';
+        warnEl.classList.remove('hide');
+      } else {
+        warnEl.classList.add('hide');
+      }
+    }
+    const isLarge = id === 'horse' || id === 'cow';
+    const bolusRate = id === 'cat' ? 10 : (id === 'eagle' ? 15 : 20);
+    const maintRate = isLarge ? 1.5 : 2;
+    const furoDose = isLarge ? 1 : 2;
+    const lidoCell = id === 'cat'
+      ? '<span class="dBad">⚠️ KULLANMAYIN (Toksik)</span>'
+      : `<span class="dAmt">${(kg * (id === 'horse' ? 1.3 : 2)).toFixed(1)} mg</span> (${((kg * (id === 'horse' ? 1.3 : 2)) / 20).toFixed(2)} mL)`;
+    const rows = [
+      ['💧 Kristaloid Şok Bolusu (RL / %0.9 NaCl)', `${bolusRate} mL/kg IV`, `<span class="dAmt">${Math.round(kg * bolusRate)} mL</span>`, '15–20 dk içinde kontrollü infüzyon'],
+      ['💧 İdame Sıvı Hızı', `${maintRate} mL/kg/saat`, `<span class="dAmt">${(kg * maintRate).toFixed(1)} mL/saat</span>`, 'Sürekli IV infüzyon (elektrolit takibi)'],
+      ['💊 Furosemid IV (50 mg/mL)', `${furoDose} mg/kg`, `<span class="dAmt">${(kg * furoDose).toFixed(1)} mg</span> (${((kg * furoDose) / 50).toFixed(2)} mL)`, 'Pulmoner ödem / akut kalp yetmezliği'],
+      ['⚡ Lidokain %2 (20 mg/mL) IV Bolus', id === 'cat' ? 'Kontrendike' : (id === 'horse' ? '1.3 mg/kg' : '2 mg/kg'), lidoCell, id === 'cat' ? 'Kardiyotoksisite riski!' : 'Ventriküler aritmi / VPC stabilizasyonu'],
+      ['💉 Atropin (0.5 mg/mL) IV', isLarge ? '0.02 mg/kg' : '0.04 mg/kg', `<span class="dAmt">${(kg * (isLarge ? 0.02 : 0.04)).toFixed(2)} mg</span> (${((kg * (isLarge ? 0.02 : 0.04)) / 0.5).toFixed(2)} mL)`, isLarge ? 'İleus riskine dikkat!' : 'Semptomatik bradikardi'],
+      ['🚨 Adrenalin 1:1000 (1 mg/mL) CPR', '0.01 mg/kg IV', `<span class="dAmt">${(kg * 0.01).toFixed(2)} mg</span> (${(kg * 0.01).toFixed(2)} mL)`, 'Kardiyopulmoner resüsitasyon (her 3–5 dk)']
+    ];
+    if (id === 'dog') rows.push(['❤️ Pimobendan PO', '0.25 mg/kg q12h', `<span class="dAmt">${(kg * 0.25).toFixed(2)} mg</span>`, 'MMVD Evre B2/C/D pozitif inodilatör']);
+    else if (isLarge) rows.push(['🩹 Fluniksin Meglumin IV', '1.1 mg/kg', `<span class="dAmt">${(kg * 1.1).toFixed(1)} mg</span>`, 'Kolik / endotoksemi analjezisi']);
+    else if (id === 'cat') rows.push(['🛡️ Kalsiyum Glukonat %10 IV', '0.5–1.0 mL/kg', `<span class="dAmt">${(kg * 0.5).toFixed(1)}–${(kg * 1.0).toFixed(1)} mL</span>`, 'FLUTD hiperkalemi kardiyoproteksiyonu (yavaş IV)']);
+    if ($('#doseTable')) {
+      $('#doseTable').innerHTML = rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+    }
+  }
+  function toggleDoseModal(on) {
+    const el = $('#doseModal'); if (!el) return;
+    const show = on !== undefined ? on : el.classList.contains('hide');
+    el.classList.toggle('hide', !show);
+    if (show) {
+      const an = A.getCurAnimal();
+      const def = DOSE_DEFAULTS[an && an.id] || 18;
+      if ($('#doseKg')) $('#doseKg').value = def;
+      if ($('#rDoseKg')) $('#rDoseKg').value = Math.min(800, def);
+      renderDoseTable(def);
+    }
+  }
+
+  /* ---------- 📄 Epikriz İçin Canlı Klinik Özet & Kalıcı Tercihler ---------- */
+  const PREFS_KEY = 'anatomilab_prefs_v1';
+  function savePrefs() {
+    try {
+      const p = {
+        theme: A.st.theme,
+        grid: $('#cGrid') ? $('#cGrid').checked : true,
+        lightAng: $('#rLightAng') ? +$('#rLightAng').value : 48
+      };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+  function getClinicalSnapshot() {
+    const vit = currentVitals();
+    const an = A.getCurAnimal();
+    const txMap = { o2: 'O₂ %100', fluid: 'IV Sıvı', diur: 'Furosemid IV', antiarr: 'Lidokain IV' };
+    const txArr = Object.keys(monTx).filter(k => monTx[k]).map(k => txMap[k]);
+    const pathoText = patho.active
+      ? `${patho.active.name} (${$('#oPathoSev') ? $('#oPathoSev').textContent : Math.round(patho.sev * 100) + '%'})`
+      : 'Normal fizyolojik anatomi (aktif patoloji yok)';
+    return {
+      species: an ? an.name : '',
+      vitals: vit,
+      pathoText,
+      txText: txArr.length ? txArr.join(', ') : 'Aktif acil müdahale yok',
+      osceText: `${osce.done.length}/${OSCE_CASES.length} vaka tamamlandı`,
+      shareUrl: buildShareUrl()
+    };
+  }
+
   /* ---------- ⌨️ Klavye Kısayolları Rehberi ---------- */
   function toggleHelp(on) {
     const el = $('#helpModal'); if (!el) return;
@@ -1319,7 +1410,50 @@
     const cv = $(sel); if (!cv) return;
     cv.addEventListener('pointermove', ev => probeMprCanvas(cv, ax, ev, false));
     cv.addEventListener('click', ev => probeMprCanvas(cv, ax, ev, true));
+    cv.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      if (!mpr.on) return;
+      const bb = A.getBbox(), ctr = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+      const half = (sz[ax] || 1) * 0.5;
+      const delta = (ev.deltaY > 0 ? 1 : -1) * 0.045;
+      mpr.axis = ax;
+      mpr.pos = Math.max(-0.95, Math.min(0.95, ((mpr.cursor[ax] - ctr[ax]) / (half || 1)) + delta));
+      if ($('#mprAxis')) $('#mprAxis').value = ax;
+      if ($('#rMprPos')) $('#rMprPos').value = mpr.pos;
+      sync3DSectionFromMpr();
+    }, { passive: false });
   });
+  const MPR_PRESET_RE = {
+    skull: /kafatası|cranium|beyin|encephalon/i,
+    thorax: /kalp|heart|cor\b|akciğer|pulmo/i,
+    abdomen: /mide|rumen|karaciğer|hepar|gaster/i,
+    pelvis: /mesane|kalça|ilium|böbrek|vesica/i
+  };
+  $$('#mprPresets button').forEach(btn => btn.onclick = () => {
+    const re = MPR_PRESET_RE[btn.dataset.mp];
+    if (!re) return;
+    const parts = (typeof Anat !== 'undefined' && Anat && Anat.parts) || [];
+    const hit = parts.find(p => p.userData.info && re.test(p.userData.info.name + ' ' + p.userData.info.latin));
+    if (!hit) { showToast('⚠️ Bu modelde ilgili anatomik bölge bulunamadı.'); return; }
+    const pt = new THREE.Box3().setFromObject(hit).getCenter(new THREE.Vector3());
+    const bb = A.getBbox(), ctr = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+    mpr.cursor.x = pt.x; mpr.cursor.y = pt.y; mpr.cursor.z = pt.z;
+    mpr.axis = 'x';
+    mpr.pos = Math.max(-0.95, Math.min(0.95, (pt.x - ctr.x) / ((sz.x || 1) * 0.5)));
+    if ($('#mprAxis')) $('#mprAxis').value = 'x';
+    if ($('#rMprPos')) $('#rMprPos').value = mpr.pos;
+    sync3DSectionFromMpr();
+    showToast(`🩻 MPR odak: ${btn.textContent.trim()}`);
+  });
+  if ($('#monDoseBtn')) $('#monDoseBtn').onclick = () => toggleDoseModal(true);
+  if ($('#qBtnDose')) $('#qBtnDose').onclick = () => toggleDoseModal(true);
+  if ($('#doseClose')) $('#doseClose').onclick = () => toggleDoseModal(false);
+  if ($('#doseModal')) $('#doseModal').addEventListener('click', e => { if (e.target.id === 'doseModal') toggleDoseModal(false); });
+  if ($('#doseKg')) $('#doseKg').oninput = e => { if ($('#rDoseKg')) $('#rDoseKg').value = Math.min(800, +e.target.value || 1); renderDoseTable(+e.target.value); };
+  if ($('#rDoseKg')) $('#rDoseKg').oninput = e => { if ($('#doseKg')) $('#doseKg').value = +e.target.value; renderDoseTable(+e.target.value); };
+  if ($('#cGrid')) $('#cGrid').addEventListener('change', savePrefs);
+  if ($('#rLightAng')) $('#rLightAng').addEventListener('change', savePrefs);
+  $$('#themeSeg button').forEach(b => b.addEventListener('click', () => setTimeout(savePrefs, 20)));
 
   if ($('#btnPatho')) $('#btnPatho').onclick = () => togglePatho();
   if ($('#qBtnPatho')) $('#qBtnPatho').onclick = () => togglePatho(true);
@@ -1402,15 +1536,51 @@
       });
     });
   }
+  function orbitByKey(dAz, dPol) {
+    const off = A.camera.position.clone().sub(A.controls.target);
+    const sph = new THREE.Spherical().setFromVector3(off);
+    sph.theta += dAz;
+    sph.phi = Math.max(0.08, Math.min(Math.PI - 0.08, sph.phi + dPol));
+    A.camera.position.copy(A.controls.target).add(new THREE.Vector3().setFromSpherical(sph));
+    A.controls.update();
+  }
+  function zoomByKey(factor) {
+    const off = A.camera.position.clone().sub(A.controls.target);
+    const len = off.length();
+    const nLen = Math.max(A.controls.minDistance || 0.1, Math.min(A.controls.maxDistance || 40, len * factor));
+    off.setLength(nLen);
+    A.camera.position.copy(A.controls.target).add(off);
+    A.controls.update();
+  }
   addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmd.open ? closeCmd() : openCmd(); }
-    else if (e.key === 'Escape') {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmd.open ? closeCmd() : openCmd(); return; }
+    if (e.key === 'Escape') {
       if (cmd.open) closeCmd();
+      else if ($('#doseModal') && !$('#doseModal').classList.contains('hide')) toggleDoseModal(false);
       else if ($('#helpModal') && !$('#helpModal').classList.contains('hide')) toggleHelp(false);
+      else if (spot.part) { clearSpotlight(); showToast('🔦 Odak karartma kapatıldı'); }
+      return;
     }
-    else if (e.key === '?' && !typing) { e.preventDefault(); toggleHelp(); }
+    if (typing || cmd.open) return;
+    if (e.key === '?') { e.preventDefault(); toggleHelp(); }
+    else if (e.code === 'Space') {
+      e.preventDefault();
+      if ($('#cAnim')) { $('#cAnim').checked = !$('#cAnim').checked; $('#cAnim').dispatchEvent(new Event('change')); showToast($('#cAnim').checked ? '▶️ Animasyon devam ediyor' : '⏸️ Animasyon duraklatıldı'); }
+    } else if (e.key.toLowerCase() === 'r') { A.setView('free'); showToast('↺ Kamera 3/4 açıya sıfırlandı'); }
+    else if (e.key.toLowerCase() === 't') {
+      const order = ['studio', 'atlas', 'ct', 'thermal'];
+      const nxt = order[(order.indexOf(A.st.theme) + 1) % order.length];
+      A.setTheme(nxt); savePrefs(); showToast(`🎨 Tema: ${nxt.toUpperCase()}`);
+    } else if (e.key.toLowerCase() === 'h' && A.st.sel) { peelPart(A.st.sel, 'hide'); showToast('🪒 Seçili yapı gizlendi'); }
+    else if (e.key.toLowerCase() === 's' && A.st.sel) { toggleSpotlight(A.st.sel); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); orbitByKey(0.24, 0); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); orbitByKey(-0.24, 0); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); orbitByKey(0, -0.17); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); orbitByKey(0, 0.17); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomByKey(0.82); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomByKey(1.22); }
   });
 
   /* ---------- app.js Yaşam Döngüsü Kancaları ---------- */
@@ -1479,8 +1649,22 @@
     }
   }]);
 
-  // URL hash otomatik mod ve derin bağlantı geri yükleme
+  // URL hash otomatik mod ve derin bağlantı geri yükleme + kalıcı tercihler
   const qs = new URLSearchParams(location.hash.slice(1));
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    if (saved) {
+      if (!qs.get('th') && saved.theme) setTimeout(() => A.setTheme(saved.theme), 360);
+      if (typeof saved.lightAng === 'number' && $('#rLightAng')) {
+        $('#rLightAng').value = String(saved.lightAng);
+        setTimeout(() => applyStudioLightAngle(saved.lightAng), 390);
+      }
+      if (typeof saved.grid === 'boolean' && $('#cGrid')) {
+        $('#cGrid').checked = saved.grid;
+        setTimeout(() => $('#cGrid').dispatchEvent(new Event('change')), 390);
+      }
+    }
+  } catch (e) {}
   if (qs.get('th')) setTimeout(() => A.setTheme(qs.get('th')), 380);
   if (qs.get('mon') === '1') setTimeout(() => toggleMon(true), 450);
   if (qs.get('mpr') === '1') setTimeout(() => {
@@ -1541,5 +1725,5 @@
     }
   }
 
-  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast, getVitals: currentVitals, toggleSpotlight, clearSpotlight, isSpotlightActive: () => !!spot.part, applyLayerOpacity };
+  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, toggleDoseModal, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast, getVitals: currentVitals, getClinicalSnapshot, toggleSpotlight, clearSpotlight, isSpotlightActive: () => !!spot.part, applyLayerOpacity };
 })();

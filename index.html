@@ -141,6 +141,13 @@
           <label class="bSlider">Kesit <output id="oMprPos">0%</output><input type="range" id="rMprPos" min="-0.95" max="0.95" step="0.01" value="0"></label>
           <button id="mprClose" title="MPR ekranını kapat">✕</button>
         </div>
+        <div class="mprPresets" id="mprPresets">
+          <button data-mp="skull" title="Kraniyum / Beyin kesiti">🧠 Kraniyum</button>
+          <button data-mp="thorax" title="Toraks / Kalp & Akciğer kesiti">🫀 Toraks</button>
+          <button data-mp="abdomen" title="Karın / Mide & Karaciğer kesiti">🍖 Abdomen</button>
+          <button data-mp="pelvis" title="Pelvis / Böbrek & Mesane kesiti">🦴 Pelvis</button>
+          <span class="mprHint">🖱️ Tekerlek ile kesit kaydır</span>
+        </div>
         <div class="mprGrid">
           <div class="mprPane" data-ax="x">
             <div class="mprLbl"><span>AXIAL (ENİNE)</span><b id="mprLblX">0 mm</b></div>
@@ -506,6 +513,7 @@
       <div class="monHead">
         <span class="monTitle">💓 ICU VİTAL MONİTÖR <i id="monSpecies">—</i></span>
         <span id="monAlarm" class="monAlarm ok">STABİL</span>
+        <button id="monDoseBtn" class="monMiniBtn" title="Türe özgü acil doz ve sıvı hesaplayıcı">💊 Doz</button>
         <button id="monClose" title="Monitörü kapat">✕</button>
       </div>
       <div class="monGrid">
@@ -542,11 +550,38 @@
         </div>
         <div class="helpGrid">
           <div class="helpRow"><kbd>1 – 6</kbd><span>Tam vücut anatomik türleri arasında hızlı geçiş</span></div>
-          <div class="helpRow"><kbd>Ctrl + K</kbd><span>Komut paleti: tür, organ, patoloji, araç ve tema arama</span></div>
-          <div class="helpRow"><kbd>Sağ Tık</kbd><span>3B yapı üzerinde odaklanma, izolasyon, soyma, telaffuz ve STL menüsü</span></div>
-          <div class="helpRow"><kbd>ESC</kbd><span>İzolasyon modundan veya açık pencereden çık</span></div>
-          <div class="helpRow"><kbd>?</kbd><span>Bu klavye kısayolları rehberini aç / kapat</span></div>
-          <div class="helpRow"><kbd>🔗 Paylaş</kbd><span>Kamera, katman, tema ve patoloji durumunu tek bağlantıyla paylaş</span></div>
+          <div class="helpRow"><kbd>Space</kbd><span>Kalp atışı, solunum ve animasyonu duraklat / başlat</span></div>
+          <div class="helpRow"><kbd>R</kbd><span>Kamerayı yumuşak geçişle optimal 3/4 açıya sıfırla</span></div>
+          <div class="helpRow"><kbd>T</kbd><span>Tema döngüsü (Stüdyo → Atlas → BT → Termal)</span></div>
+          <div class="helpRow"><kbd>H / S</kbd><span>Seçili yapıyı soy/gizle (H) veya Spotlight odakla (S)</span></div>
+          <div class="helpRow"><kbd>Ok Tuşları</kbd><span>3B sahneyi yumuşak döndür; <b>+ / −</b> ile yakınlaştır</span></div>
+          <div class="helpRow"><kbd>Çift Tık</kbd><span>Yapıya odaklan; boş alana çift tık ile başlangıç açısı</span></div>
+          <div class="helpRow"><kbd>Ctrl + K</kbd><span>Komut paleti: tür, organ, patoloji, araç, doz ve tema</span></div>
+          <div class="helpRow"><kbd>Sağ Tık</kbd><span>Odaklanma, Spotlight, izolasyon, soyma, telaffuz ve STL</span></div>
+          <div class="helpRow"><kbd>ESC / ?</kbd><span>Modal/izolasyondan çık (ESC) veya bu rehberi aç (?)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 💊 Türe Özgü Veteriner Acil Doz & Sıvı Hesaplayıcı Modal -->
+    <div id="doseModal" class="modalOverlay hide">
+      <div class="chartCard doseCard">
+        <div class="qTop">
+          <span class="qBadge">💊 ACİL DOZ & SIVI HESAPLAYICI</span>
+          <span id="doseSpecies" class="osceStage">—</span>
+          <button id="doseClose" style="margin-left:auto" title="Kapat (ESC)">✕</button>
+        </div>
+        <div class="doseControls">
+          <label for="doseKg">Hasta Ağırlığı (kg):</label>
+          <input type="number" id="doseKg" min="0.2" max="1200" step="0.5" value="18">
+          <input type="range" id="rDoseKg" min="0.5" max="800" step="0.5" value="18">
+        </div>
+        <div id="doseWarn" class="doseWarn hide"></div>
+        <div class="tblWrap">
+          <table class="mTable doseTbl">
+            <thead><tr><th>İlaç / Sıvı Protokolü</th><th>Dozaj</th><th>Hesaplanan Miktar</th><th>Klinik Not</th></tr></thead>
+            <tbody id="doseTable"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -654,6 +689,7 @@
         <button id="qBtnSurg" class="cActBtn">🔪 Cerrahi & Sütür</button>
         <button id="qBtnDental" class="cActBtn">🦷 Dental Formül</button>
         <button id="qBtnOsce" class="cActBtn">🏥 OSCE Vaka Sınavı</button>
+        <button id="qBtnDose" class="cActBtn">💊 Acil Doz & Sıvı</button>
         <button id="qBtnReport" class="cActBtn">📄 A4 Epikriz Raporu</button>
       </div>
       <div class="navHeader" style="margin-top:10px">

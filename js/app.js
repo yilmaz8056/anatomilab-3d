@@ -451,7 +451,16 @@
   /* ---------- Sahne ---------- */
   const canvas = $('#c'), stage = $('#stage');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (window.__anatPro && window.__anatPro.showToast) window.__anatPro.showToast('⚠️ WebGL bağlamı kesildi, kurtarılıyor…', 4000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    resize();
+    renderSceneFrame();
+    if (window.__anatPro && window.__anatPro.showToast) window.__anatPro.showToast('✓ 3B grafik motoru yeniden bağlandı');
+  });
   renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.96;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.localClippingEnabled = true;
   const scene = new T.Scene();
@@ -3201,6 +3210,12 @@
     const curBlk = blkList[block.idx] || blkList[0];
     const surgList = SURG_DB[curAnimal.id] || SURG_DB._default;
     const curSurg = surgList[surg.idx] || surgList[0];
+    const snap = (window.__anatPro && window.__anatPro.getClinicalSnapshot) ? window.__anatPro.getClinicalSnapshot() : null;
+    const icuHtml = snap ? `
+            <b>Canlı ICU Vital:</b> HR ${snap.vitals.hr} bpm · SpO₂ %${snap.vitals.spo2} · RR ${snap.vitals.rr}/dk · NIBP ${snap.vitals.sys}/${snap.vitals.dia} · ${snap.vitals.temp.toFixed(1)}°C (${snap.vitals.rhythm.toUpperCase()})<br>
+            <b>Aktif 3B Patoloji:</b> ${snap.pathoText}<br>
+            <b>Uygulanan ICU Müdahale:</b> ${snap.txText}<br>` : '';
+    const shareHtml = snap && snap.shareUrl ? `<div style="margin-top:6px;font-size:10.5px;color:#475569;word-break:break-all"><b>OSCE İlerleme:</b> ${snap.osceText} · <b>3B Görünüm Bağlantısı:</b> ${snap.shareUrl}</div>` : '';
 
     box.innerHTML = `
       <div class="repHead">
@@ -3226,10 +3241,9 @@
           </p>
         </div>
         <div class="repBox">
-          <h4>🔊 Kardiyopulmoner Oskültasyon & USG Bulguları</h4>
-          <p>
-            <b>Kalp / Solunum Frekansı:</b> ${ausc.bpm} atım/dk (BPM)<br>
-            <b>Oskültasyon Paterni:</b> ${$('#auscMode') ? $('#auscMode').options[$('#auscMode').selectedIndex].text : 'Normal S1-S2'}<br>
+          <h4>🔊 Kardiyopulmoner, ICU & USG Bulguları</h4>
+          <p>${icuHtml}
+            <b>Oskültasyon Paterni:</b> ${$('#auscMode') ? $('#auscMode').options[$('#auscMode').selectedIndex].text : 'Normal S1-S2'} (${ausc.bpm} BPM)<br>
             <b>Ultrasonografi (USG) Penceresi:</b> ${$('#usgPreset') ? $('#usgPreset').options[$('#usgPreset').selectedIndex].text : 'Sağ Parasternal Eko'} (Kazanç: ${usg.gain} dB · Doppler: ${usg.doppler ? 'Açık' : 'Kapalı'})
           </p>
         </div>
@@ -3250,6 +3264,7 @@
       <div class="repSnap">
         <img src="${snapUrl}" alt="3B Klinik Anatomi Görünümü" />
         <div style="font-size:11.5px;color:#475569;margin-top:4px">Şekil 1: ${curAnimal.name} (${curAnimal.latin}) — Aktif 3B Anatomik Görünüm ve İşaretlemeler</div>
+        ${shareHtml}
       </div>
     `;
   }
@@ -3803,6 +3818,7 @@
   const clock = new T.Clock();
   function loop() {
     requestAnimationFrame(loop);
+    if (document.hidden) return;
     const t = clock.getElapsedTime();
     if (st.anim) {
       const vit = (window.__anatPro && window.__anatPro.getVitals) ? window.__anatPro.getVitals() : null;
