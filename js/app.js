@@ -1482,8 +1482,21 @@
       builder();
       if (photoGltf) {
         try { mountPhotoExterior(photoGltf, a); } catch (e) {}
-        Anat.skinMats.forEach(m => { m.transparent = false; m.depthWrite = true; m.opacity = 1; m.side = T.FrontSide; });
-        Anat.layers.skin.visible = true;
+        if (st.viewMode === 'photo') {
+          Anat.skinMats.forEach(m => { m.transparent = false; m.depthWrite = true; m.opacity = 1; m.side = T.FrontSide; });
+          Anat.layers.skin.visible = true;
+          Anat.layers.bone.visible = false;
+          Anat.layers.organ.visible = false;
+        } else if (st.viewMode === 'glass') {
+          Anat.skinMats.forEach(m => { m.transparent = true; m.depthWrite = false; m.opacity = 0.28; m.side = T.FrontSide; });
+          Anat.layers.skin.visible = true;
+          Anat.layers.bone.visible = true;
+          Anat.layers.organ.visible = true;
+        } else {
+          Anat.layers.skin.visible = false;
+          Anat.layers.bone.visible = true;
+          Anat.layers.organ.visible = true;
+        }
       } else {
         Anat.skinMats.forEach(m => { m.opacity = .28; });
       }
@@ -3863,9 +3876,33 @@
     }
     applySkin();
   };
-  $('#rExp').oninput = e => { st.exp = +e.target.value; applyExplode(); };
-  $('#cSect').onchange = e => { st.sect.on = e.target.checked; applyClip(); };
-  $('#rSect').oninput = e => { st.sect.pos = +e.target.value; if (!st.sect.on) { st.sect.on = true; $('#cSect').checked = true; } applyClip(); };
+  $('#rExp').oninput = e => {
+    st.exp = +e.target.value;
+    if (curAnimal && !curAnimal.isScan && st.exp > 0.04 && !st.layers.bone && !st.layers.organ) {
+      st.layers.bone = true; st.layers.organ = true;
+      applyLayers();
+    }
+    applyExplode();
+  };
+  $('#cSect').onchange = e => {
+    st.sect.on = e.target.checked;
+    if (st.sect.on && curAnimal && !curAnimal.isScan && !st.layers.bone && !st.layers.organ) {
+      st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true;
+      applyLayers();
+    }
+    applyClip();
+  };
+  $('#rSect').oninput = e => {
+    st.sect.pos = +e.target.value;
+    if (!st.sect.on) {
+      st.sect.on = true; $('#cSect').checked = true;
+      if (curAnimal && !curAnimal.isScan && !st.layers.bone && !st.layers.organ) {
+        st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true;
+        applyLayers();
+      }
+    }
+    applyClip();
+  };
   $('#cInv').onchange = e => { st.sect.inv = e.target.checked; applyClip(); };
   $$('#axis button').forEach(b => b.onclick = () => { st.sect.axis = b.dataset.axis; $$('#axis button').forEach(x => x.classList.toggle('on', x === b)); applyClip(); });
   $('#cAnim').onchange = e => st.anim = e.target.checked;
