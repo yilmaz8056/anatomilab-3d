@@ -3861,7 +3861,7 @@
   $('#layers').innerHTML = LAYER_NAMES.map(n => `<div class="layer" data-l="${n}"><i class="dot" style="background:${LAYERS[n][2]}"></i><span>${LAYERS[n][0]}<br><small>${LAYERS[n][1]}</small></span><i class="eye"></i></div>`).join('');
   $$('.layer').forEach(e => e.onclick = () => { st.layers[e.dataset.l] = !st.layers[e.dataset.l]; exitIsolation(true); applyLayers(); });
   const PRE = { skeleton: ['bone'], muscle: ['muscle', 'bone'], organ: ['organ', 'bone', 'skin'], nerve: ['vessel', 'nerve', 'bone'], all: LAYER_NAMES, skin: ['skin'] };
-  $$('#viewModeBar button').forEach(b => b.onclick = () => setViewMode(b.dataset.vm));
+  $$('#viewModeBar button').forEach(b => b.onclick = () => { sectAutoRevealed = false; setViewMode(b.dataset.vm); });
   $$('.presets button').forEach(b => b.onclick = () => {
     if (b.dataset.preset === 'skin') { setViewMode('photo'); return; }
     const on = PRE[b.dataset.preset]; LAYER_NAMES.forEach(n => st.layers[n] = on.includes(n)); exitIsolation(true);
@@ -3876,10 +3876,14 @@
     }
     applySkin();
   };
+  let sectAutoRevealed = false;
   $('#rExp').oninput = e => {
     st.exp = +e.target.value;
     if (curAnimal && !curAnimal.isScan && st.exp > 0.04 && !st.layers.bone && !st.layers.organ) {
       st.layers.bone = true; st.layers.organ = true;
+      applyLayers();
+    } else if (curAnimal && !curAnimal.isScan && st.exp <= 0.01 && st.viewMode === 'photo' && !st.sect.on) {
+      st.layers.bone = false; st.layers.organ = false; st.layers.vessel = false; st.layers.nerve = false;
       applyLayers();
     }
     applyExplode();
@@ -3887,7 +3891,12 @@
   $('#cSect').onchange = e => {
     st.sect.on = e.target.checked;
     if (st.sect.on && curAnimal && !curAnimal.isScan && !st.layers.bone && !st.layers.organ) {
+      sectAutoRevealed = true;
       st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true;
+      applyLayers();
+    } else if (!st.sect.on && sectAutoRevealed && st.viewMode === 'photo' && curAnimal && !curAnimal.isScan) {
+      sectAutoRevealed = false;
+      st.layers.bone = false; st.layers.organ = false; st.layers.vessel = false; st.layers.nerve = false;
       applyLayers();
     }
     applyClip();
@@ -3897,6 +3906,7 @@
     if (!st.sect.on) {
       st.sect.on = true; $('#cSect').checked = true;
       if (curAnimal && !curAnimal.isScan && !st.layers.bone && !st.layers.organ) {
+        sectAutoRevealed = true;
         st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true;
         applyLayers();
       }
