@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "AnatomiLab 3D – Veteriner Anatomi & Klinik Stüdyo",
+  "short_name": "AnatomiLab 3D",
+  "description": "6 katmanlı 3B veteriner anatomi atlası, gerçek Smithsonian osteoloji taramaları, 3-düzlem MPR DICOM/BT istasyonu, canlı patoloji simülatörü, ICU vital monitör ve OSCE vaka sınavı.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d14",
+  "theme_color": "#27d3c3",
+  "orientation": "any",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["medical", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Köpek Atlası",
+      "short_name": "Köpek",
+      "description": "6 katmanlı Canis lupus familiaris 3B anatomi atlası",
+      "url": "./index.html#a=dog",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "MPR DICOM BT",
+      "short_name": "MPR BT",
+      "description": "3-düzlem canlı Hounsfield (HU) tomografi kesit istasyonu",
+      "url": "./index.html#a=dog&mpr=1",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "3B Klinik Patoloji",
+      "short_name": "Patoloji",
+      "description": "Sığır LDA canlı 3B patoloji ve ICU vital monitör simülasyonu",
+      "url": "./index.html#a=cow&patho=2&mon=1",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "OSCE Vaka Sınavı",
+      "short_name": "OSCE",
+      "description": "Çok aşamalı veteriner klinik vaka ve ayırıcı tanı sınavı",
+      "url": "./index.html#a=dog&osce=1",
+      "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

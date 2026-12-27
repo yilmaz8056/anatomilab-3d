@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnatomiLab 3D – Veteriner Anatomi & Klinik Simülasyon Stüdyosu</title>
+<meta name="description" content="6 katmanlı 3B veteriner anatomi atlası, gerçek Smithsonian müze osteoloji taramaları, canlı 3-düzlem MPR DICOM/BT istasyonu, patoloji simülatörü, ICU vital monitör ve OSCE vaka sınavı.">
+<meta name="theme-color" content="#090d14">
+<meta property="og:title" content="AnatomiLab 3D – Veteriner Anatomi & Klinik Stüdyo">
+<meta property="og:description" content="Etkileşimli 3B veteriner anatomi atlası, canlı MPR DICOM/BT, klinik patoloji simülatörü, ICU vital monitör ve OSCE vaka sınavı.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AnatomiLab 3D – Veteriner Anatomi & Klinik Stüdyo">
+<meta name="twitter:description" content="6 katmanlı 3B veteriner anatomi atlası, gerçek Smithsonian osteoloji taramaları, MPR DICOM/BT ve canlı OSCE simülasyonu.">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <div class="brand">
+      <div class="logo">⚕</div>
+      <div>
+        <h1>AnatomiLab <span>3D</span></h1>
+        <p>Veteriner Anatomi & Klinik Stüdyo</p>
+      </div>
+    </div>
+
+    <h2>🐾 Tam Vücut Veteriner Atlası (6 Katman)</h2>
+    <div id="animals"></div>
+
+    <h2>🏛️ Gerçek 3B Müze Osteoloji Taramaları</h2>
+    <div id="scans"></div>
+    <label id="upl" class="upl">📂 Özel 3B Model Yükle (.glb)<input type="file" id="fileIn" accept=".glb,.gltf" hidden></label>
+    <small class="uplHint">Veya .glb dosyasını sahneye sürükleyip bırakın.</small>
+
+    <h2>🧬 Anatomik Sistemler</h2>
+    <div id="layers"></div>
+    <div class="presets">
+      <button data-preset="skeleton">🦴 İskelet</button>
+      <button data-preset="muscle">💪 Kas</button>
+      <button data-preset="organ">🫀 Organ</button>
+      <button data-preset="nerve">⚡ Damar+Sinir</button>
+      <button data-preset="all">🔬 Hepsi</button>
+      <button data-preset="skin">🐾 Deri</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </aside>
+
+  <main id="stage">
+    <canvas id="c"></canvas>
+    <div id="splitOverlay" class="hide">
+      <div class="splitLine"></div>
+      <div class="splitTag left" id="splitTagL">Sol Model</div>
+      <div class="splitTag right" id="splitTagR">Sağ Model</div>
+    </div>
+    <div id="pins"></div>
+    <div id="clinicPins"></div>
+    <div id="measPins"></div>
+    <canvas id="drawCanvas"></canvas>
+    <div id="tip"></div>
+    <div id="loading"><div class="spin"></div><span>Anatomi modeli oluşturuluyor…</span></div>
+
+    <!-- Üst Sahne Başlığı, Kamera & Çıktı Çubuğu -->
+    <header id="stageTop">
+      <div id="title">
+        <div class="tRow">
+          <b id="tName">—</b>
+          <span id="tSelPill" class="selPill hide"></span>
+          <span id="proTelemetry" class="telPill" title="Sahne Performans & Geometri Telemetrisi">0 parça</span>
+        </div>
+        <i id="tLatin"></i>
+      </div>
+
+      <div id="toolbar">
+        <button id="btnCmd" class="cmdTrigger" title="Hızlı Komut ve Yapı Arama Paleti (Ctrl+K)">⌘ Ara <kbd>Ctrl+K</kbd></button>
+        <span class="sep"></span>
+        <div class="tbGroup" title="Standart Anatomik Bakış Açıları">
+          <button data-view="side" title="Lateral (Yan) görünüm">Yan</button>
+          <button data-view="front" title="Kraniyal (Ön) görünüm">Ön</button>
+          <button data-view="top" title="Dorsal (Üst) görünüm">Üst</button>
+          <button data-view="free" title="İzometrik (3/4) görünüm">3/4</button>
+        </div>
+        <span class="sep"></span>
+        <div class="tbGroup" title="Görünüm Modları">
+          <button id="btnPins" title="3B Anatomik Etiketler">📌 Etiket</button>
+          <button id="btnClinic" title="Klinik Patoloji, Oskültasyon ve Girişim Noktaları">🩺 Odak</button>
+          <button id="btnXray" title="Röntgen (X-Ray) Modu">🩻 X-Ray</button>
+          <button id="btnTheme" title="Görsel Mod ve Tema Değiştir (Stüdyo / Aydınlık Atlas / BT Kemik / Floresan)">🌗 Tema</button>
+          <button id="btnAuto" title="Otomatik döndür">⟳</button>
+          <button id="btnWire" title="Tel kafes (Wireframe)">▦</button>
+        </div>
+        <span class="sep"></span>
+        <div class="tbGroup" title="Kayıt, Rapor ve 3B Baskı Çıktıları">
+          <button id="btnReport" class="accBtn" title="Yazdırılabilir A4 Klinik Muayene & Operasyon Raporu">📄 Epikriz</button>
+          <button id="btnShare" title="Bu 3B klinik görünümü bağlantı olarak kopyala">🔗 Paylaş</button>
+          <button id="btnInstallPwa" class="accBtn hide" title="AnatomiLab 3D'yi cihazınıza kurun">📲 Kur</button>
+          <button id="btnRec" title="360° Sunum Videosu Kaydet (.webm)">🎥 360°</button>
+          <button id="btnShot" title="Ekran görüntüsü al (.png)">📷 PNG</button>
+          <button id="btnStl" title="3B Yazıcı İçin Modeli İndir (.STL)">🖨️ STL</button>
+          <button id="btnFull" title="Tam ekran">⛶</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 🧊 İnteraktif 3B Yönelim Küpü (CAD/Medikal ViewCube) -->
+    <div id="viewCubeWrap" title="3B Anatomik Yönelim Küpü — Yüzeye tıklayarak açı değiştirin">
+      <div id="viewCube">
+        <button class="vcFace vcFront" data-vc="cranial">KRAN</button>
+        <button class="vcFace vcBack" data-vc="caudal">KAUD</button>
+        <button class="vcFace vcRight" data-vc="left">SOL</button>
+        <button class="vcFace vcLeft" data-vc="right">SAĞ</button>
+        <button class="vcFace vcTop" data-vc="dorsal">DORS</button>
+        <button class="vcFace vcBottom" data-vc="ventral">VENT</button>
+      </div>
+    </div>
+
+    <!-- Çakışmayan Dinamik HUD Yığını -->
+    <div id="hudStack">
+      <!-- 🩻 MPR DICOM / BT-MR Tomografi İş İstasyonu HUD -->
+      <div id="mprBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🩻 MPR DICOM / BT-MR KESİT İSTASYONU</span>
+          <label>Pencere (W/L):
+            <select id="mprWin">
+              <option value="bone">🦴 Kemik (W:2000 L:400)</option>
+              <option value="soft">🫀 Yumuşak Doku (W:400 L:40)</option>
+              <option value="lung">🫁 Akciğer (W:1500 L:-600)</option>
+              <option value="mri">🧠 MRI T2 Kontrast</option>
+            </select>
+          </label>
+          <label>3B Eksen:
+            <select id="mprAxis">
+              <option value="z">Sagittal</option>
+              <option value="x">Enine (Axial)</option>
+              <option value="y">Yatay (Dorsal)</option>
+            </select>
+          </label>
+          <label class="bSlider">Kesit <output id="oMprPos">0%</output><input type="range" id="rMprPos" min="-0.95" max="0.95" step="0.01" value="0"></label>
+          <button id="mprClose" title="MPR ekranını kapat">✕</button>
+        </div>
+        <div class="mprGrid">
+          <div class="mprPane" data-ax="x">
+            <div class="mprLbl"><span>AXIAL (ENİNE)</span><b id="mprLblX">0 mm</b></div>
+            <canvas id="mprAxial" width="184" height="132"></canvas>
+          </div>
+          <div class="mprPane" data-ax="z">
+            <div class="mprLbl"><span>SAGİTTAL</span><b id="mprLblZ">0 mm</b></div>
+            <canvas id="mprSagittal" width="184" height="132"></canvas>
+          </div>
+          <div class="mprPane" data-ax="y">
+            <div class="mprLbl"><span>DORSAL (KORONAL)</span><b id="mprLblY">0 mm</b></div>
+            <canvas id="mprCoronal" width="184" height="132"></canvas>
+          </div>
+        </div>
+        <div id="mprProbeTxt">Kesit görüntüleri üzerinde fareyi gezdirerek <b>Hounsfield Birimi (HU)</b> ve anatomik yapıyı okuyun · Tıklayarak kesit konumuna gidin.</div>
+      </div>
+
+      <!-- 🧬 3B Canlı Klinik Patoloji & Evre Simülatörü HUD -->
+      <div id="pathoBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🧬 CANLI PATOLOJİ & EVRE SİMÜLATÖRÜ</span>
+          <label>Hastalık / Tablo: <select id="pathoSelect"></select></label>
+          <label class="bSlider">Şiddet <output id="oPathoSev">Evre II (%50)</output><input type="range" id="rPathoSev" min="0" max="1" step="0.05" value="0.5"></label>
+          <button id="pathoReset" title="Sağlıklı duruma dön">↺ Sağlıklı</button>
+          <button id="pathoClose" title="Kapat">✕</button>
+        </div>
+        <div id="pathoDesc">Türe özgü bir klinik patoloji seçerek 3B organ deformasyonunu, renk değişimini ve vital bulgu etkisini gerçek zamanlı gözlemleyin.</div>
+      </div>
+
+      <!-- 🪒 Sanal Katman Soyma & Ghost Diseksiyon Bistürisi HUD -->
+      <div id="peelBar" class="hudCard hide">
+        <span class="qBadge">🪒 DİSEKSİYON BİSTÜRİSİ</span>
+        <div class="seg" id="peelModeSeg">
+          <button data-pm="hide" class="on" title="Tıklanan katmanı tamamen soy / kaldır">🪒 Katman Kaldır</button>
+          <button data-pm="ghost" title="Tıklanan yapıyı cam gibi şeffaflaştır">👻 Şeffaflaştır</button>
+        </div>
+        <span id="peelCount">Soyulan: 0</span>
+        <button id="peelUndo" title="Son soyulan parçayı geri getir">↩️ Geri Al</button>
+        <button id="peelRestore" title="Tüm parçaları geri yükle">👁️ Tümünü Getir</button>
+        <button id="peelClose" title="Diseksiyon modunu kapat">✕</button>
+      </div>
+      <!-- 🏥 İnteraktif OSCE Klinik Vaka & Ayırıcı Tanı Simülatörü HUD -->
+      <div id="osceBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🏥 OSCE VAKA SİMÜLATÖRÜ</span>
+          <span id="osceStage" class="osceStage">Aşama 1/2 · Organ Seç</span>
+          <span id="osceProgress">Tamam: 0/6</span>
+          <button id="osceHint" title="İlgili organı göster ve odaklan">💡 İpucu</button>
+          <button id="osceNext" title="Sonraki klinik vakaya geç">Sonraki ➔</button>
+          <button id="osceClose" title="OSCE simülatörünü kapat">✕</button>
+        </div>
+        <div id="osceTitle" class="osceTitle">—</div>
+        <div id="osceAnamnesis" class="osceAnamnesis"></div>
+        <div id="osceOpts" class="osceOpts hide"></div>
+        <div id="osceFeed" class="osceFeed"></div>
+      </div>
+
+      <!-- Sınav Modu HUD -->
+      <div id="quizBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🎓 SINAV MODU</span>
+          <button data-qm="std" class="qMode on" title="Klasik Yapı Bulma">🎯 Yapı Bul</button>
+          <button data-qm="case" class="qMode" title="Klinik Vaka Senaryoları">🩺 Klinik Vaka</button>
+          <button id="btnOsceFromQuiz" title="Çok aşamalı klinik OSCE vaka sınavı">🏥 OSCE Vaka</button>
+          <span id="qScore">Skor: 0 / 0</span>
+          <button id="qHint" title="İpucu / Odaklan">💡 İpucu</button>
+          <button id="qSkip" title="Sonraki soru">Sonraki ➔</button>
+          <button id="qClose" title="Sınavdan çık">✕</button>
+        </div>
+        <div id="qPrompt">Model üzerinde şu yapıyı bulun ve tıklayın: <b id="qTarget">—</b></div>
+        <div id="qFeed"></div>
+      </div>
+
+      <!-- 💉 Sanal Enjeksiyon, Ponksiyon ve Trokar Simülatörü HUD -->
+      <div id="simBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">💉 GİRİŞİM SİMÜLATÖRÜ</span>
+          <label>Hedef Girişim: <select id="simSelect"></select></label>
+          <button id="simGuide" title="Hedef bölgeyi göster">🎯 Hedefi Göster</button>
+          <button id="simClose" title="Simülatörü kapat">✕</button>
+        </div>
+        <div id="simDesc">Model üzerinde uygun anatomik giriş noktasına tıklayarak iğne/trokar yönelimini test edin.</div>
+        <div id="simFeed"></div>
+      </div>
+
+      <!-- 🧊 Bölgesel Sinir Bloğu & Epidural Anestezi Simülatörü HUD -->
+      <div id="blockBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🧊 REJYONEL ANESTEZİ & SİNİR BLOĞU</span>
+          <label>Protokol: <select id="blockSelect"></select></label>
+          <label class="bSlider">Doz <output id="oBlockDose">2.0 mL</output><input type="range" id="rBlockDose" min="0.5" max="12" step="0.5" value="2.0"></label>
+          <button id="blockApply" class="on" title="Anestezi Yayılımını Göster">💉 Bloğu Uygula</button>
+          <button id="blockClose" title="Kapat">✕</button>
+        </div>
+        <div id="blockDesc">Seçilen sinir bloğu protokolünün anatomik yayılım zonunu ve duyarsızlaşan dermatomu inceleyin.</div>
+      </div>
+
+      <!-- 📡 Sanal Ultrasonografi (USG) Probu & Gerçek Zamanlı B-Mod Ekojenite HUD -->
+      <div id="usgBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">📡 SANAL ULTRASONOGRAFİ (B-MOD / DOPPLER)</span>
+          <label>Prob Odağı:
+            <select id="usgPreset">
+              <option value="heart">🫀 Ekokardiyografi (Sol Parasternal Uzun Eksen)</option>
+              <option value="liver">🩸 Karaciğer & Safra Kesesi (Subksifoid Pencere)</option>
+              <option value="kidney">🫘 Sol Böbrek Korteks/Medulla & Pelvis</option>
+              <option value="bladder">💧 İdrar Kesesi (Sistosentez / Akustik Güçlenme)</option>
+              <option value="bone">🦴 Kemik Korteksi (Hiperekoik Hat + Akustik Gölge)</option>
+            </select>
+          </label>
+          <button id="usgDoppler" title="Renkli Doppler (CFM) Akış Modu">🔴🔵 Doppler</button>
+          <label class="bSlider">Kazanç (Gain) <output id="oUsgGain">65 dB</output><input type="range" id="rUsgGain" min="30" max="95" step="1" value="65"></label>
+          <button id="usgClose" title="Kapat">✕</button>
+        </div>
+        <div class="usgBody">
+          <canvas id="usgCanvas" width="240" height="145"></canvas>
+          <div id="usgDesc">Model üzerinde herhangi bir noktaya tıklayarak <b>3B Ultrason Probunu</b> yerleştirin veya listeden standart sonografik pencere seçin.</div>
+        </div>
+      </div>
+
+      <!-- 🔪 Cerrahi İnsizyon (Kesi) & Sütür (Dikiş) Hattı Planlayıcı HUD -->
+      <div id="surgBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🔪 OPERATİF CERRAHİ & SÜTÜR PLANLAYICI</span>
+          <label>Yaklaşım: <select id="surgApproach"></select></label>
+          <label>Sütür Tekniği:
+            <select id="surgSuture">
+              <option value="interrupted">🧵 Basit Ayrı Dikiş (Simple Interrupted)</option>
+              <option value="continuous">〰️ Basit Sürekli Dikiş (Simple Continuous)</option>
+              <option value="ford">⛓️ Ford Kilitli Dikiş (Ford Interlocking)</option>
+              <option value="lembert">🔄 Lembert / Cushing İnvertör Organ Dikişi</option>
+              <option value="staple">📎 Cerrahi Deri Zımbası (Skin Stapler)</option>
+            </select>
+          </label>
+          <button id="surgApply" class="on">🔪 Kesi & Sütür Göster</button>
+          <button id="surgClear" title="Temizle">🗑️</button>
+          <button id="surgClose" title="Kapat">✕</button>
+        </div>
+        <div id="surgDesc">Standart cerrahi yaklaşım seçin veya <b>model üzerinde kesi yapmak istediğiniz bölgeye tıklayın</b>.</div>
+      </div>
+
+      <!-- 🔊 Kalp & Akciğer Oskültasyon Ses Sentezleyicisi (Stetoskop) HUD -->
+      <div id="auscBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🔊 SANAL STETOSKOP</span>
+          <select id="auscMode">
+            <option value="normal">💓 Normal Kalp Sesi (S1–S2 Lub-Dub)</option>
+            <option value="murmur">🌊 Mitral Regürjitasyon / Sistolik Üfürüm (MMVD)</option>
+            <option value="gallop">🐎 Kedi HCM S3 Galop Ritmi (S1–S2–S3)</option>
+            <option value="pda">⚙️ Patent Ductus Arteriosus (PDA Makine Üfürümü)</option>
+            <option value="lung">🌬️ Veziküler & Bronşiyal Akciğer Solunum Sesi</option>
+          </select>
+          <button id="auscPlay" class="on" title="Sesi Başlat / Durdur">🔊 Dinle</button>
+          <label class="bSlider">BPM <output id="oAuscBpm">84</output><input type="range" id="rAuscBpm" min="36" max="220" step="2" value="84"></label>
+          <button id="auscClose" title="Stetoskopu kapat">✕</button>
+        </div>
+        <div class="auscBody">
+          <canvas id="pcgCanvas" width="360" height="48"></canvas>
+          <div id="auscDesc">Sol 5. interkostal aralık (mitral odak) dinleniyor: S1 (atriyoventriküler kapak kapanışı) ve S2 (semilunar kapak kapanışı) net ve düzenli.</div>
+        </div>
+      </div>
+
+      <!-- 🔩 Kırık (Fraktür) & Ortopedik Plak/Pin Osteosentez Simülatörü HUD -->
+      <div id="osteoBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🔩 ORTOPEDİ & OSTEOSENTEZ</span>
+          <label>Kırık Tipi:
+            <select id="osteoFrac">
+              <option value="transverse">⚡ Transvers Diyafiz Kırığı</option>
+              <option value="oblique">📐 Oblik / Spiral Kırık</option>
+              <option value="comminuted">💥 Parçalı (Komminütif) Kırık</option>
+              <option value="salter">🦴 Salter-Harris Tip II Epifiz Kırığı</option>
+            </select>
+          </label>
+          <label>İmplant:
+            <select id="osteoImp">
+              <option value="none">❌ İmplantsız (Yalnızca Kırık Hattı)</option>
+              <option value="plate" selected>🔩 DCP / LCP Ortopedik Plak + Kortikal Vidalar</option>
+              <option value="pin">📍 İntramedüller Steinmann Pini + Serklaj Teli</option>
+              <option value="exfix">🏗️ Eksternal İskelet Fiksatörü (Kirschner + Bar)</option>
+            </select>
+          </label>
+          <button id="osteoClear" title="Kırık ve implantları temizle">🗑️ Sıfırla</button>
+          <button id="osteoClose" title="Kapat">✕</button>
+        </div>
+        <div id="osteoStatus">Model üzerinde herhangi bir <b>kemiğe</b> tıklayarak kırık hattı oluşturun ve seçili ortopedik implantı yerleştirin.</div>
+      </div>
+
+      <!-- 3B Osteometrik Ölçüm HUD -->
+      <div id="measBar" class="hudCard hide">
+        <span class="qBadge">📏 3B ÖLÇÜM</span>
+        <button data-m="dist" class="mMode on">📏 Mesafe (2 Nokta)</button>
+        <button data-m="angle" class="mMode">📐 Açı (3 Nokta)</button>
+        <span id="mStatus">Model üzerinde 1. noktaya tıklayın</span>
+        <button id="mClear" title="Ölçümleri temizle">🗑️ Temizle</button>
+        <button id="mClose" title="Ölçüm modunu kapat">✕</button>
+      </div>
+
+      <!-- Karşılaştırmalı İkili Görünüm HUD -->
+      <div id="cmpBar" class="hudCard hide">
+        <span class="qBadge">⚖️ KARŞILAŞTIRMA</span>
+        <span id="cmpLeftTxt">Sol: Köpek</span>
+        <span>⇄</span>
+        <label>Sağ Model: <select id="cmpSelect"></select></label>
+        <button id="cmpClose" title="Karşılaştırmayı kapat">✕</button>
+      </div>
+
+      <!-- Çizim ve Çalışma Kartı HUD -->
+      <div id="drawBar" class="hudCard hide">
+        <span class="qBadge">✏️ ÇİZİM & RAPOR</span>
+        <button data-dtool="pen" class="dTool on" title="Serbest Kalem">✏️ Kalem</button>
+        <button data-dtool="arrow" class="dTool" title="Ok Çiz">↗️ Ok</button>
+        <button data-dtool="orbit" class="dTool" title="3B Modeli Döndür">✋ 3B Döndür</button>
+        <div class="dColors">
+          <button data-col="#ef4444" class="cSw on" style="background:#ef4444" title="Kırmızı"></button>
+          <button data-col="#27d3c3" class="cSw" style="background:#27d3c3" title="Turkuaz"></button>
+          <button data-col="#facc15" class="cSw" style="background:#facc15" title="Sarı"></button>
+          <button data-col="#ffffff" class="cSw" style="background:#ffffff" title="Beyaz"></button>
+        </div>
+        <button id="dUndo" title="Son çizimi geri al">↩️</button>
+        <button id="dClear" title="Tüm çizimleri temizle">🗑️</button>
+        <button id="btnSheet" class="sheetBtn" title="Anatomik bilgi kartlı yüksek çözünürlüklü PNG ders notu indir">📄 Çalışma Kartı İndir</button>
+        <button id="dClose" title="Çizim aracını kapat">✕</button>
+      </div>
+
+      <!-- Rehberli Kamera Turu ve Otomatik Diseksiyon HUD -->
+      <div id="tourBar" class="hudCard hide">
+        <div class="qTop">
+          <span class="qBadge">🎬 REHBERLİ TUR</span>
+          <select id="tourSelect"></select>
+          <span id="tourStepTxt">1 / 4</span>
+          <button id="tPrev" title="Önceki adım">⏮️</button>
+          <button id="tAuto" title="Otomatik ilerlet">⏯️ Oto</button>
+          <button id="tNext" title="Sonraki adım">⏭️</button>
+          <button id="tClose" title="Turdan çık">✕</button>
+        </div>
+        <div id="tourDesc">Tur adımı açıklaması…</div>
+      </div>
+
+      <!-- 3B Biyomekanik Hareket ve Çene Isırma Simülasyonu HUD -->
+      <div id="bioBar" class="hudCard hide">
+        <span class="qBadge">🦴 BİYOMEKANİK</span>
+        <span id="bioModeTxt">Eklem & Çene Kinematiği</span>
+        <label class="bSlider">Hız <input type="range" id="rBioSpd" min="0.2" max="2.5" step="0.1" value="1.0"></label>
+        <label class="bSlider">Genlik <input type="range" id="rBioAmp" min="0.2" max="2.0" step="0.1" value="1.0"></label>
+        <button id="bioClose" title="Simülasyonu kapat">✕</button>
+      </div>
+    </div>
+
+    <!-- 📊 Karşılaştırmalı Osteometrik Tablo ve Morfometri Grafiği Modalı -->
+    <div id="chartModal" class="modalOverlay hide">
+      <div class="chartCard">
+        <div class="qTop">
+          <span class="qBadge">📊 MORFOMETRİ & OSTEOMETRİK ANALİZ</span>
+          <label style="margin-left:auto">Karşılaştırılan Tür: <select id="chartCmpSel"></select></label>
+          <button id="chartClose" title="Kapat">✕</button>
+        </div>
+        <div class="chartGrid">
+          <div class="radarWrap">
+            <canvas id="radarCanvas" width="340" height="290"></canvas>
+          </div>
+          <div class="tblWrap" id="morphTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🦷 İnteraktif Veteriner Dental Formül ve Diş Patolojisi Haritası Modalı -->
+    <div id="dentalModal" class="modalOverlay hide">
+      <div class="chartCard dentalCard">
+        <div class="qTop">
+          <span class="qBadge">🦷 VETERİNER ODONTOGRAM & DENTAL FORMÜL</span>
+          <span id="dentalFormulaTxt" style="color:var(--acc);font-weight:700;margin-left:8px"></span>
+          <button id="dentalFocusBtn" style="margin-left:auto" title="3B Modelde Çene ve Dişlere Odaklan">🔍 3B Çeneye Odaklan</button>
+          <button id="dentalClose" title="Kapat">✕</button>
+        </div>
+        <div id="dentalSummary" class="dentalSum"></div>
+        <div class="dentalArcades">
+          <div class="arcadeBox">
+            <h4>Üst Çene Arkı (Maxilla – Sağ / Sol Yarım Çene)</h4>
+            <div id="dentalUpper" class="toothRow"></div>
+          </div>
+          <div class="arcadeBox">
+            <h4>Alt Çene Arkı (Mandibula – Sağ / Sol Yarım Çene)</h4>
+            <div id="dentalLower" class="toothRow"></div>
+          </div>
+        </div>
+        <div id="dentalDetail" class="clinicBox" style="border-left-color:var(--acc);background:rgba(39,211,195,.09);color:var(--txt)">
+          Bir dişe tıklayarak <b>Modifiye Triadan numarasını</b>, kök sayısını, sürme (erüpsiyon) yaşını ve klinik patolojilerini inceleyin.
+        </div>
+      </div>
+    </div>
+
+    <!-- 📄 Tek Tıkla Yazdırılabilir A4 Klinik Muayene, Operasyon ve Nekropsi Epikriz Raporu Modalı -->
+    <div id="reportModal" class="modalOverlay hide">
+      <div class="chartCard reportCard">
+        <div class="qTop noPrint">
+          <span class="qBadge">📄 KLİNİK MUAYENE & OPERASYON EPİKRİZ RAPORU</span>
+          <button id="btnPrintRep" class="accBtn" style="margin-left:auto">🖨️ Yazdır / PDF Kaydet (A4)</button>
+          <button id="btnCopyRep">📋 Metni Kopyala</button>
+          <button id="reportClose" title="Kapat">✕</button>
+        </div>
+        <div id="reportContent" class="reportPaper"></div>
+      </div>
+    </div>
+
+    <div id="isoBar" class="hide">
+      <span>🔍 Yalnızca seçili yapı gösteriliyor</span>
+      <button id="btnIsoExit">👁️ Tümünü Göster (ESC)</button>
+    </div>
+
+    <!-- Alt Sahne HUD: Biyolojik Ölçek Çubuğu, Etiketli Modül Dock'u ve Anatomik Yönelim Pusulası -->
+    <footer id="stageBot">
+      <div id="scaleBarHud" title="Yakınlaştırma düzeyine göre gerçek biyolojik ölçek">
+        <span id="scaleBarTxt">10 cm</span>
+        <div class="scaleLine"></div>
+      </div>
+
+      <!-- Profesyonel Etiketli Modül İskelesi (Bottom Module Dock) -->
+      <nav id="moduleDock" aria-label="Simülasyon ve Analiz Modülleri">
+        <button id="btnMpr" title="3-Düzlem Canlı DICOM MPR / BT-MR Tomografi İş İstasyonu"><i>🩻</i><span>MPR BT</span></button>
+        <button id="btnPatho" title="3B Canlı Klinik Patoloji ve Evre I–IV Simülatörü"><i>🧬</i><span>Patoloji</span></button>
+        <button id="btnMon" title="Canlı Yoğun Bakım Vital Monitörü (EKG / SpO2 / EtCO2)"><i>💓</i><span>Monitör</span></button>
+        <button id="btnPeel" title="Sanal Katman Soyma ve Ghost Diseksiyon Bistürisi"><i>🪒</i><span>Soyma</span></button>
+        <span class="dockSep"></span>
+        <button id="btnTour" title="Rehberli Kamera Turları ve Otomatik Diseksiyon"><i>🎬</i><span>Tur</span></button>
+        <button id="btnBio" title="3B Biyomekanik Hareket ve Çene Isırma Simülasyonu"><i>🦴</i><span>Biyo</span></button>
+        <button id="btnSim" title="Sanal Enjeksiyon, Ponksiyon ve Trokar Simülatörü"><i>💉</i><span>Enjeksiyon</span></button>
+        <button id="btnBlock" title="Bölgesel Sinir Bloğu ve Epidural Anestezi Yayılımı"><i>🧊</i><span>Blok</span></button>
+        <button id="btnUsg" title="Sanal Ultrasonografi (B-Mod & Doppler) Probu"><i>📡</i><span>USG</span></button>
+        <button id="btnAusc" title="Canlı Kalp & Akciğer Oskültasyon Stetoskopu"><i>🔊</i><span>Stetoskop</span></button>
+        <button id="btnFlow" title="Canlı Hemodinamik Kan Akışı ve Sinir İmpulsu"><i>🩸</i><span>Akış</span></button>
+        <button id="btnOsteo" title="Kırık (Fraktür) ve Ortopedik Plak/Pin Osteosentez"><i>🔩</i><span>Ortopedi</span></button>
+        <button id="btnSurg" title="Cerrahi İnsizyon (Kesi) ve Sütür (Dikiş) Planlayıcı"><i>🔪</i><span>Cerrahi</span></button>
+        <span class="dockSep"></span>
+        <button id="btnChart" title="Karşılaştırmalı Osteometrik Tablo ve Morfometri Grafiği"><i>📊</i><span>Morfometri</span></button>
+        <button id="btnDental" title="Veteriner Dental Formül ve Diş Patolojisi Haritası"><i>🦷</i><span>Dental</span></button>
+        <button id="btnMeas" title="3B Osteometrik Cetvel ve Açı Ölçümü"><i>📏</i><span>Cetvel</span></button>
+        <button id="btnSplit" title="Karşılaştırmalı İkili Görünüm (Split-Screen)"><i>⚖️</i><span>İkili</span></button>
+        <button id="btnDraw" title="Ekran Üzeri Çizim ve Çalışma Kartı Raporu"><i>✏️</i><span>Çizim</span></button>
+        <button id="btnQuiz" title="Anatomi ve Klinik Vaka Sınavı (Quiz)"><i>🎓</i><span>Sınav</span></button>
+      </nav>
+
+      <div id="anatCompass" title="Anatomik Yönelim Pusulası (Hızlı Bakış)">
+        <button data-dir="cranial" title="Kraniyal / Rostral (Ön)">Kran.</button>
+        <button data-dir="caudal" title="Kaudal (Arka)">Kaud.</button>
+        <button data-dir="dorsal" title="Dorsal (Sırt / Üst)">Dors.</button>
+        <button data-dir="ventral" title="Ventral (Karın / Alt)">Vent.</button>
+        <button data-dir="left" title="Sol Lateral">Sol</button>
+        <button data-dir="right" title="Sağ Lateral">Sağ</button>
+      </div>
+    </footer>
+
+    <!-- 💓 Canlı Veteriner Yoğun Bakım Vital Monitörü (EKG / SpO2 / EtCO2) -->
+    <div id="monCard" class="hide" aria-label="Canlı Vital Monitörü">
+      <div class="monHead">
+        <span class="monTitle">💓 ICU VİTAL MONİTÖR <i id="monSpecies">—</i></span>
+        <span id="monAlarm" class="monAlarm ok">STABİL</span>
+        <button id="monClose" title="Monitörü kapat">✕</button>
+      </div>
+      <div class="monGrid">
+        <canvas id="monCanvas" width="276" height="122"></canvas>
+        <div class="monStats">
+          <div class="vBox hr"><small>HR (bpm)</small><b id="monHr">90</b></div>
+          <div class="vBox spo2"><small>SpO₂ (%)</small><b id="monSpo2">99</b></div>
+          <div class="vBox rr"><small>RR (/dk)</small><b id="monRr">20</b></div>
+          <div class="vBox nibp"><small>NIBP</small><b id="monNibp">120/78</b></div>
+          <div class="vBox temp"><small>ISI (°C)</small><b id="monTemp">38.5</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🖱️ Sağ Tık Hızlı Anatomik Bağlam Menüsü -->
+    <div id="ctxMenu" class="hide"></div>
+
+    <!-- 🔔 Pro Bildirim Toast -->
+    <div id="proToast" class="hide" role="status" aria-live="polite"></div>
+
+    <!-- ⌨️ Klavye Kısayolları Rehberi Modal -->
+    <div id="helpModal" class="modalOverlay hide">
+      <div class="helpCard">
+        <div class="qTop" style="margin-bottom:10px">
+          <span class="qBadge">⌨️ KLAVYE KISAYOLLARI & İPUÇLARI</span>
+          <button id="helpClose" style="margin-left:auto" title="Kapat (ESC)">✕</button>
+        </div>
+        <div class="helpGrid">
+          <div class="helpRow"><kbd>1 – 6</kbd><span>Tam vücut anatomik türleri arasında hızlı geçiş</span></div>
+          <div class="helpRow"><kbd>Ctrl + K</kbd><span>Komut paleti: tür, organ, patoloji, araç ve tema arama</span></div>
+          <div class="helpRow"><kbd>Sağ Tık</kbd><span>3B yapı üzerinde odaklanma, izolasyon, soyma, telaffuz ve STL menüsü</span></div>
+          <div class="helpRow"><kbd>ESC</kbd><span>İzolasyon modundan veya açık pencereden çık</span></div>
+          <div class="helpRow"><kbd>?</kbd><span>Bu klavye kısayolları rehberini aç / kapat</span></div>
+          <div class="helpRow"><kbd>🔗 Paylaş</kbd><span>Kamera, katman, tema ve patoloji durumunu tek bağlantıyla paylaş</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⌨️ Ctrl+K Hızlı Komut & Yapı Paleti -->
+    <div id="cmdModal" class="modalOverlay hide">
+      <div class="cmdCard">
+        <div class="cmdHead">
+          <span>⌘</span>
+          <input type="text" id="cmdInput" placeholder="Tür, organ, patoloji, araç veya tema ara… (örn. rumen, MPR, kalp, kedi, BT)">
+          <button id="cmdClose" title="Kapat (ESC)">ESC</button>
+        </div>
+        <div id="cmdList"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section id="info">
+      <div class="secHead">
+        <h2>📋 Seçili Yapı & Tür Bilgisi</h2>
+        <button id="btnQuickStl" class="miniBtn" title="Seçili yapıyı veya modeli .STL olarak indir">🖨️ .STL</button>
+      </div>
+      <div id="infoBody"></div>
+    </section>
+
+    <!-- Profesyonel Sekmeli Sağ Denetçi (Inspector Tabs) -->
+    <div class="rTabs" id="rTabs">
+      <button data-rtab="view" class="on" title="Görünüm, Kesit ve Morfoloji">🎛️ Görünüm</button>
+      <button data-rtab="nav" title="Anatomik Arama ve NAV Ağacı">🌳 NAV</button>
+      <button data-rtab="clinic" title="Klinik Odaklar, Ses ve Ortopedi">🩺 Klinik</button>
+      <button data-rtab="notes" title="Kişisel Ders Notları ve Yer İmleri">🔖 Notlar</button>
+    </div>
+
+    <!-- SEKME 1: Görünüm Kontrolleri -->
+    <section class="rTabPane on" data-pane="view">
+      <div class="ctl">
+        <div class="row"><span>Görsel Mod / Tema</span></div>
+        <div class="seg" id="themeSeg">
+          <button data-th="studio" class="on" title="Koyu Stüdyo">🌑 Stüdyo</button>
+          <button data-th="atlas" title="Aydınlık Akademik Atlas">☀️ Atlas</button>
+          <button data-th="ct" title="BT Kemik Penceresi">🩻 BT</button>
+          <button data-th="thermal" title="Termal / Floresan Görünüm">🌡️ Termal</button>
+        </div>
+      </div>
+      <label class="ctl">Deri saydamlığı <output id="oSkin"></output>
+        <input type="range" id="rSkin" min="0" max="1" step="0.01" value="0.32"></label>
+      <label class="ctl">Patlatılmış görünüm <output id="oExp"></output>
+        <input type="range" id="rExp" min="0" max="1" step="0.01" value="0"></label>
+      <div class="ctl cardCtl">
+        <div class="row"><span>🐕‍🦺 Irk, Kondisyon (BCS) & Yaş Evresi</span><button id="btnMorphReset" class="miniBtn" title="Morfolojiyi Sıfırla">↺ Sıfırla</button></div>
+        <label class="subCtl">Kafatası Tipi <output id="oMorphSkull">Mezosefalik</output>
+          <input type="range" id="rMorphSkull" min="-1" max="1" step="0.05" value="0"></label>
+        <label class="subCtl">Vücut Kondisyonu <output id="oMorphBcs">BCS 5/9 (İdeal)</output>
+          <input type="range" id="rMorphBcs" min="1" max="9" step="0.5" value="5"></label>
+        <label class="subCtl">Ontogenetik Yaş Evresi <output id="oMorphAge">Yetişkin (1.0)</output>
+          <input type="range" id="rMorphAge" min="0" max="2" step="0.05" value="1"></label>
+      </div>
+      <div class="ctl cardCtl">
+        <div class="row"><span>🔪 Kesit düzlemi (Tomografik)</span>
+          <label class="sw"><input type="checkbox" id="cSect"><i></i></label></div>
+        <div class="seg" id="axis">
+          <button data-axis="z" class="on">Sagittal</button><button data-axis="y">Yatay</button><button data-axis="x">Enine</button>
+        </div>
+        <input type="range" id="rSect" min="-1" max="1" step="0.01" value="0">
+        <label class="chk"><input type="checkbox" id="cInv"> Kesit yönünü çevir</label>
+      </div>
+      <label class="chk"><input type="checkbox" id="cAnim" checked> Kalp atışı ve solunum animasyonu</label>
+      <label class="chk"><input type="checkbox" id="cFlow"> 🩸 Canlı kan akışı & sinir impulsu</label>
+      <label class="chk"><input type="checkbox" id="cGrid" checked> Zemin / referans ızgarası</label>
+    </section>
+
+    <!-- SEKME 2: Parça Ara & NAV Hiyerarşisi -->
+    <section class="rTabPane" data-pane="nav">
+      <input type="search" id="search" placeholder="🔍 Parça veya Latince terim ara (örn. femur, kalp)…">
+      <div id="results"></div>
+      <div class="navHeader">
+        <span>Nomina Anatomica Veterinaria</span>
+        <button id="btnShowAllParts" class="miniBtn" title="Gizlenen tüm parçaları göster">👁️ Tümünü Aç</button>
+      </div>
+      <div id="navTree"></div>
+    </section>
+
+    <!-- SEKME 3: Klinik Muayene, Oskültasyon & Simülasyon Kısa Yolları -->
+    <section class="rTabPane" data-pane="clinic">
+      <div class="clinicQuickGrid">
+        <button id="qBtnMpr" class="cActBtn">🩻 MPR DICOM BT</button>
+        <button id="qBtnPatho" class="cActBtn">🧬 3B Patoloji Sim</button>
+        <button id="qBtnMon" class="cActBtn">💓 ICU Vital Monitör</button>
+        <button id="qBtnPeel" class="cActBtn">🪒 Katman Soyma</button>
+        <button id="qBtnAusc" class="cActBtn">🔊 Stetoskop & PCG</button>
+        <button id="qBtnUsg" class="cActBtn">📡 Sanal Ultrason</button>
+        <button id="qBtnSim" class="cActBtn">💉 Enjeksiyon Sim</button>
+        <button id="qBtnBlock" class="cActBtn">🧊 Sinir Bloğu</button>
+        <button id="qBtnOsteo" class="cActBtn">🔩 Kırık & Plak</button>
+        <button id="qBtnSurg" class="cActBtn">🔪 Cerrahi & Sütür</button>
+        <button id="qBtnDental" class="cActBtn">🦷 Dental Formül</button>
+        <button id="qBtnOsce" class="cActBtn">🏥 OSCE Vaka Sınavı</button>
+        <button id="qBtnReport" class="cActBtn">📄 A4 Epikriz Raporu</button>
+      </div>
+      <div class="navHeader" style="margin-top:10px">
+        <span>🩺 Türe Özgü Klinik Noktalar</span>
+        <label class="sw" title="Sahne üzerinde 3B klinik işaretçileri göster"><input type="checkbox" id="cClinicPin"><i></i></label>
+      </div>
+      <div id="clinicListPanel" class="clinicList"></div>
+    </section>
+
+    <!-- SEKME 4: Yer İmleri ve Ders Notları -->
+    <section class="rTabPane" data-pane="notes">
+      <div class="bmkBox">
+        <input type="text" id="bmkTitle" placeholder="Başlık (örn. Mitral kapak kesiti)…">
+        <textarea id="bmkNote" rows="2" placeholder="Kişisel ders veya klinik vaka notunuz…"></textarea>
+        <div class="bmkActs">
+          <button id="btnSaveBmk" class="primary">📌 Görünümü & Notu Kaydet</button>
+          <button id="btnExpBmk" title="Notları JSON olarak indir">💾</button>
+          <label class="bmkImp" title="JSON not dosyası yükle">📂<input type="file" id="bmkFileIn" accept=".json" hidden></label>
+        </div>
+        <div id="bmkList"></div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/DRACOLoader.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="js/core.js"></script>
+<script src="js/quadruped.js"></script>
+<script src="js/bird.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pro.js"></script>
+</body>
+</html>
