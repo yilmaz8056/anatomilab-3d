@@ -97,7 +97,7 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 .cmdTrigger kbd{font-size:9.5px;opacity:.85;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:0 4px;margin-left:2px;font-family:inherit}
 
 /* 🧊 3B Yönelim Küpü (ViewCube) */
-#viewCubeWrap{position:absolute;top:92px;right:16px;width:62px;height:62px;perspective:260px;z-index:7;pointer-events:auto;user-select:none}
+#viewCubeWrap{position:absolute;top:var(--hud-top,102px);right:14px;width:62px;height:62px;perspective:260px;z-index:7;pointer-events:auto;user-select:none}
 #viewCube{position:relative;width:54px;height:54px;margin:4px;transform-style:preserve-3d;transition:transform .04s linear}
 .vcFace{position:absolute;inset:0;width:54px;height:54px;border:1px solid rgba(39,211,195,.55);background:rgba(15,23,38,.82);backdrop-filter:blur(6px);color:#e6f7f6;font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;cursor:pointer;display:grid;place-items:center;box-shadow:inset 0 0 12px rgba(39,211,195,.12);transition:background .15s,color .15s,border-color .15s;backface-visibility:hidden}
 .vcFace:hover{background:var(--acc);color:#04121a;border-color:#fff}
@@ -109,7 +109,7 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 .vcBottom{transform:rotateX(-90deg) translateZ(27px)}
 
 /* 🩻 MPR DICOM / BT-MR 3-Düzlem İş İstasyonu */
-#mprBar{width:576px;max-width:100%}
+#mprBar{width:min(576px,100%)}
 .mprGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .mprPane{background:#02050a;border:1px solid #23334c;border-radius:9px;padding:4px;cursor:crosshair;transition:border-color .15s}
 .mprPane:hover,.mprPane.active{border-color:var(--acc);box-shadow:0 0 14px rgba(39,211,195,.2)}
@@ -120,15 +120,15 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 #mprProbeTxt b{color:var(--acc)}
 
 /* 🧬 Patoloji & 🪒 Soyma HUD */
-#pathoBar{max-width:656px}
-#pathoDesc{font-size:12px;color:#e2e8f0;line-height:1.42;padding-top:3px;max-width:632px}
+#pathoBar{width:min(640px,100%);max-width:100%}
+#pathoDesc{font-size:12px;color:#e2e8f0;line-height:1.42;padding-top:3px;max-width:100%}
 #pathoDesc b{color:#fb7185}
 #peelBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
 #peelCount{color:#fef08a;font-weight:700;font-variant-numeric:tabular-nums}
 #peelModeSeg button{padding:3px 8px;font-size:11.5px}
 
 /* 💓 Canlı ICU Vital Monitörü */
-#monCard{position:absolute;right:12px;bottom:92px;z-index:8;width:388px;max-width:calc(100% - 24px);background:rgba(6,10,16,.93);backdrop-filter:blur(12px);border:1px solid rgba(34,197,94,.55);border-radius:13px;padding:7px 9px;box-shadow:0 12px 34px rgba(0,0,0,.65),inset 0 0 18px rgba(16,185,129,.08);pointer-events:auto}
+#monCard{position:absolute;right:12px;bottom:106px;z-index:8;width:388px;max-width:calc(100% - 24px);background:rgba(6,10,16,.93);backdrop-filter:blur(12px);border:1px solid rgba(34,197,94,.55);border-radius:13px;padding:7px 9px;box-shadow:0 12px 34px rgba(0,0,0,.65),inset 0 0 18px rgba(16,185,129,.08);pointer-events:auto}
 #monCard.hide{display:none!important}
 #monCard.alarm{border-color:#ef4444;box-shadow:0 12px 34px rgba(239,68,68,.28),inset 0 0 18px rgba(239,68,68,.12)}
 .monHead{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#86efac}
@@ -140,7 +140,12 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 .monAlarm.warn{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.55)}
 .monAlarm.crit{background:rgba(239,68,68,.28);color:#fecaca;border:1px solid #ef4444;animation:cpulse 1s infinite}
 .monGrid{display:grid;grid-template-columns:1fr 86px;gap:7px;align-items:stretch}
-#monCanvas{width:100%;height:122px;display:block;background:#02060b;border:1px solid #162438;border-radius:7px}
+#monCanvas{width:100%;height:112px;display:block;background:#02060b;border:1px solid #162438;border-radius:7px}
+.monTxBar{display:flex;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.monTxBar button{flex:1;background:#0d1724;border:1px solid #24354f;color:#cbd5e1;border-radius:6px;padding:3px 4px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.monTxBar button:hover{border-color:#22c55e;color:#fff}
+.monTxBar button.on{background:rgba(34,197,94,.22);border-color:#22c55e;color:#86efac;box-shadow:0 0 8px rgba(34,197,94,.25)}
+.monTxBar #monTxReset{flex:0 0 26px;padding:3px 0}
 .monStats{display:grid;gap:3px}
 .vBox{background:#0b121c;border:1px solid #1b2a40;border-radius:5px;padding:1px 5px;display:flex;align-items:center;justify-content:space-between;line-height:1.1;font-variant-numeric:tabular-nums}
 .vBox small{font-size:8.5px;font-weight:700;opacity:.85}
@@ -161,7 +166,7 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 #ctxMenu button:hover{background:rgba(39,211,195,.18);color:#fff}
 
 /* 🏥 OSCE Vaka Simülatörü, 🔔 Toast ve ⌨️ Kısayollar Rehberi */
-#osceBar{max-width:656px;width:100%}
+#osceBar{width:min(640px,100%);max-width:100%}
 #osceBar .qTop{gap:5px;flex-wrap:nowrap;font-size:11px}
 #osceBar .qTop button{padding:3px 6px;font-size:11px;white-space:nowrap}
 .osceStage{font-size:10px;font-weight:700;color:#fde047;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.45);border-radius:99px;padding:1px 7px;white-space:nowrap}
@@ -228,9 +233,11 @@ body.atlas-light #viewCubeWrap{opacity:.95}
 #infoBody h3{font-size:15.5px;line-height:1.22} #infoBody em{display:block;color:var(--acc);margin:2px 0 6px;font-size:12px}
 #infoBody p{color:#c5cee0;font-size:12.5px;line-height:1.42}
 #infoBody ul{padding-left:16px;color:#c5cee0;font-size:12px} #infoBody li{margin:3px 0}
-#infoBody .acts{display:flex;gap:5px;margin-top:9px}
-#infoBody .acts button{flex:1;background:#202b42;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px;cursor:pointer;font-size:11.5px;transition:.15s}
+#infoBody .acts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+#infoBody .acts button{background:#202b42;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 6px;cursor:pointer;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
 #infoBody .acts button:hover{border-color:var(--acc);color:#fff}
+#infoBody .acts .spotBtn{grid-column:1 / -1;background:rgba(39,211,195,.1);border-color:rgba(39,211,195,.45);color:var(--acc);font-weight:600}
+#infoBody .acts .spotBtn.on{background:var(--acc);color:#04121a;font-weight:700}
 
 .rTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;margin:10px 0 8px;flex:none}
 .rTabs button{background:transparent;border:0;color:var(--mut);border-radius:7px;padding:6px 4px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
@@ -260,7 +267,7 @@ input[type=range]{width:100%;margin-top:4px;accent-color:var(--acc)}
 .navHeader{display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 
 /* ===================== ÇAKIŞMAYAN DİNAMİK HUD YIĞINI ===================== */
-#hudStack{position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;width:95%;max-width:790px;pointer-events:none;max-height:calc(100vh - 180px);overflow-y:auto;scrollbar-width:none}
+#hudStack{position:absolute;left:12px;right:86px;top:var(--hud-top,102px);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-height:calc(100vh - var(--hud-top,102px) - 110px);overflow-y:auto;scrollbar-width:none}
 #hudStack::-webkit-scrollbar{display:none}
 .hudCard{pointer-events:auto;background:rgba(12,18,29,.94);backdrop-filter:blur(12px);border:1px solid var(--acc);border-radius:13px;padding:7px 12px;width:auto;max-width:100%;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .hide,.hudCard.hide,#isoBar.hide,.modalOverlay.hide{display:none!important}
@@ -287,14 +294,14 @@ input[type=range]{width:100%;margin-top:4px;accent-color:var(--acc)}
 /* 📊 Morfometri, 🦷 Dental ve 📄 A4 Epikriz Rapor Modal Pencereleri */
 .modalOverlay{position:absolute;inset:0;z-index:22;background:rgba(7,11,18,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
 .chartCard{background:var(--panel);border:1px solid var(--acc);border-radius:16px;padding:16px;max-width:860px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.65)}
-.chartGrid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:center;margin-top:10px}
+.chartGrid{display:grid;grid-template-columns:304px 1fr;gap:14px;align-items:center;margin-top:10px}
 .radarWrap{background:var(--panel2);border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:8px}
 .tblWrap{overflow-x:auto}
 .mTable{width:100%;border-collapse:collapse;font-size:12px}
 .mTable th,.mTable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .mTable th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
-.mTable .c1{color:var(--acc);font-weight:600}
-.mTable .c2{color:#f59e0b;font-weight:600}
+.mTable .c1{color:var(--acc);font-weight:600;white-space:nowrap}
+.mTable .c2{color:#f59e0b;font-weight:600;white-space:nowrap}
 
 /* 📄 A4 Klinik Epikriz Raporu */
 .reportCard{max-width:860px}
@@ -462,8 +469,19 @@ body.atlas-light .repBox,body.atlas-light .repSnap{background:#fff;border-color:
 }
 
 /* ===================== MOBİL & TABLET DUYARLILIK ===================== */
+@media(max-width:1380px){
+  #app{grid-template-columns:244px 1fr 294px}
+  #title{min-width:148px;max-width:210px;padding:4px 9px}
+  #toolbar{padding:3px 5px;gap:2.5px;max-width:calc(100% - 160px)}
+  #toolbar button{padding:2.5px 5.5px;font-size:10.5px;height:24px}
+  #moduleDock button{padding:3px 2px;min-width:28px}
+  #moduleDock button i{font-size:12px}
+  #moduleDock button span{font-size:8px}
+}
 @media(max-width:1180px){
-  #app{grid-template-columns:220px 1fr 290px}
+  #app{grid-template-columns:214px 1fr 264px}
+  #title{min-width:130px}
+  #toolbar{max-width:calc(100% - 140px)}
   #moduleDock{max-width:100%}
 }
 #mbar{display:none}

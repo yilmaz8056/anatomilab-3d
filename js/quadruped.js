@@ -30,11 +30,11 @@ const QUAD = {
     ],
     spine: [[-.72, .32], [-.56, .17], [-.4, .2], [-.26, .27], [-.1, .29], [.06, .3], [.16, .32], [.24, .35], [.3, .4]],
     fr: [.4, .46, .62, .86], n: { cd: 20, s: 3, l: 7, t: 13, c: 7 }, vr: .0046, br: .0046,
-    ribD: .1, ribW: .052, trueRibs: 9, neckR: .04, tailR: .016, legR: .016, ha: -.2, cl: .075, sl: .036, cH: .04, cW: .042, sH: .02, sW: .024,
-    earH: .05, toes: 4, spread: .009, mcR: .5, phR: .42, claws: true, carn: true, wither: 1, hockSpur: .02,
+    ribD: .1, ribW: .052, trueRibs: 9, neckR: .04, tailR: .016, legR: .016, ha: -.2, cl: .072, sl: .030, cH: .038, cW: .036, sH: .018, sW: .020,
+    earH: .05, toes: 4, spread: .0055, mcR: .5, phR: .42, claws: true, carn: true, wither: 1, hockSpur: .02,
     fore: { pts: [[.1, .33], [.17, .2], [.06, .14], [.12, .035], [.15, .015], [.19, 0]], R: [1.7, 1.5, 1.1, .8, .7, .85] },
     hind: { pts: [[-.22, .28], [-.28, .21], [-.2, .13], [-.3, .06], [-.26, .01], [-.2, 0]], R: [2.3, 2.0, 1.35, .8, .62, .8] },
-    view: { d: 1.75, t: [-.15, .18, 0] }
+    view: { d: 2.15, t: [-.16, .20, 0] }
   },
   horse: {
     id: 'horse', name: 'At', latin: 'Equus ferus caballus', skin: 0x8b4f2a, hair: 0x1c1410, mane: true, skinOpacity: .16,
@@ -46,12 +46,12 @@ const QUAD = {
       'Arka bağırsak (hindgut) fermentörüdür: Dev çekum (~30 L) ve asendan kolon (~80 L) selüloz sindirimini gerçekleştirir; safra kesesi yoktur'
     ],
     spine: [[-1.5, .9], [-1.25, 1.2], [-1.0, 1.5], [-.65, 1.48], [-.2, 1.42], [.3, 1.5], [.6, 1.52], [.85, 1.7], [1.1, 1.95], [1.3, 2.1]],
-    fr: [.22, .31, .43, .72], n: { cd: 18, s: 5, l: 6, t: 18, c: 7 }, vr: .019, br: .022,
-    ribD: .5, ribW: .22, trueRibs: 8, neckR: .16, tailR: .06, legR: .06, ha: -1.05, cl: .28, sl: .30, cH: .1, cW: .08, sH: .052, sW: .055,
+    fr: [.22, .31, .43, .72], n: { cd: 18, s: 5, l: 6, t: 18, c: 7 }, vr: .019, br: .025,
+    ribD: .5, ribW: .22, trueRibs: 8, neckR: .16, tailR: .06, legR: .068, ha: -.78, cl: .28, sl: .30, cH: .1, cW: .08, sH: .052, sW: .055,
     earH: .17, toes: 1, spread: 0, mcR: 1.0, phR: .8, claws: false, carn: false, wither: 1.15, hockSpur: .1, hoof: true, splint: true, herb: true,
     fore: { pts: [[.5, 1.5], [.7, 1.12], [.48, .95], [.62, .55], [.66, .22], [.74, .03]], R: [1.5, 1.45, 1.1, .75, .55, .6] },
     hind: { pts: [[-.9, 1.5], [-.82, 1.15], [-.45, .85], [-.88, .5], [-.85, .2], [-.8, .03]], R: [2.6, 2.3, 1.4, .8, .55, .6] },
-    view: { d: 5.4, t: [-.05, .98, 0] }
+    view: { d: 6.45, t: [.08, 1.04, 0] }
   },
   cow: {
     id: 'cow', name: 'Sığır', latin: 'Bos taurus', skin: 0x7c482b, hair: 0x382012, skinOpacity: .16,

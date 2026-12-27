@@ -309,20 +309,20 @@ function skullMesh(c, hp, ha, mat = MAT.bone) {
     g.add(bul);
     // Organik Zigomatik Ark (Arcus zygomaticus – düz tel yerine yassı kemik kemer)
     const zyPts = [
-      hp(cl * .80, -cH * .08, s * cW * .78),
-      hp(cl * .62, -cH * .24, s * cW * 1.24),
-      hp(cl * .36, -cH * .26, s * cW * 1.28),
-      hp(cl * .14, -cH * .22, s * cW * .84)
+      hp(cl * .80, -cH * .08, s * cW * .76),
+      hp(cl * .62, -cH * .22, s * cW * 1.08),
+      hp(cl * .36, -cH * .24, s * cW * 1.08),
+      hp(cl * .14, -cH * .20, s * cW * .80)
     ];
-    const zyGeo = loft(sampleCurve(zyPts, 14), u => [cH * (.13 + .05 * Math.sin(Math.PI * u)), cH * .07], 12);
+    const zyGeo = loft(sampleCurve(zyPts, 14), u => [cH * (.085 + .035 * Math.sin(Math.PI * u)), cH * .05], 12);
     g.add(new T.Mesh(zyGeo, mat));
     // Supraorbital kemik kemer (Kaş çıkıntısı – Processus zygomaticus ossis frontalis)
     const browPts = [
-      hp(cl * .60, cH * .62, s * cW * .72),
-      hp(cl * .72, cH * .48, s * cW * 1.02),
-      hp(cl * .80, cH * .22, s * cW * .96)
+      hp(cl * .60, cH * .58, s * cW * .70),
+      hp(cl * .72, cH * .44, s * cW * .92),
+      hp(cl * .80, cH * .22, s * cW * .90)
     ];
-    g.add(tube(browPts, cH * .075, mat, 8, 5));
+    g.add(tube(browPts, cH * .05, mat, 8, 5));
     // Gömülü koyu orbita çukuru (Fossa orbitalis)
     const orbCav = ell(cH * .26, cH * .26, cH * .16, MAT.cavity, 14);
     orbCav.position.copy(hp(cl * .74, cH * .22, s * cW * .82));

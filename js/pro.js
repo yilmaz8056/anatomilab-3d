@@ -16,6 +16,21 @@
   const mpr = { on: false, win: 'bone', axis: 'z', pos: 0, cursor: { x: 0, y: 0, z: 0 }, cache: [], dirty: true, lastPos: 99, lastAxis: '' };
   const patho = { on: false, idx: 0, sev: 0.5, active: null, saved: [], group: new THREE.Group() };
   const mon = { on: false, histEkg: new Array(220).fill(0), histSpo2: new Array(220).fill(0), histCo2: new Array(220).fill(0), lastDraw: 0 };
+  const monTx = { o2: false, fluid: false, diur: false, antiarr: false };
+  const layerOp = { bone: 1, muscle: 1, saved: { bone: [], muscle: [] } };
+  const spot = { part: null, saved: [] };
+
+  function syncHudOffsets() {
+    const topEl = $('#stageTop');
+    if (!topEl) return;
+    const h = topEl.getBoundingClientRect().height || 84;
+    document.documentElement.style.setProperty('--hud-top', Math.ceil(h + 18) + 'px');
+  }
+  syncHudOffsets();
+  window.addEventListener('resize', syncHudOffsets);
+  if (typeof ResizeObserver !== 'undefined' && $('#stageTop')) {
+    new ResizeObserver(syncHudOffsets).observe($('#stageTop'));
+  }
   const peel = { on: false, mode: 'hide', stack: [] };
   const osce = { on: false, idx: 0, stage: 1, solved: false, pendingLoad: false, done: [] };
   const tel = { frames: 0, lastTs: performance.now(), fps: 0, tris: 0 };
@@ -189,7 +204,7 @@
         { txt: 'Tetenus — Yalnız karanlık ahırda bekletme', ok: false },
         { txt: 'Dermatit — Topikal şampuan ve kortizon', ok: false }
       ],
-      rationale: 'Doğru! Atda HR > 60 bpm ve kontrol edilemeyen yuvarlanma kritik kolik alarmıdır. Acil nazogastrik dekompresyon, yoğun IV sıvı resüsitasyonu, fluniksin/α2-agonist analjezi ve cerrahi değerlendirme şarttır.'
+      rationale: 'Doğru! Atta HR > 60 bpm ve kontrol edilemeyen yuvarlanma kritik kolik alarmıdır. Acil nazogastrik dekompresyon, yoğun IV sıvı resüsitasyonu, fluniksin/α2-agonist analjezi ve cerrahi değerlendirme şarttır.'
     },
     {
       id: 'cat_flutd', animal: 'cat', pathoIdx: 2, sev: 0.85,
@@ -296,7 +311,7 @@
         scale: [1.65, 1.55, 1.65], color: 0xd96b52,
         fx: 'gas',
         v: { hr: 48, spo2: -5, rr: 20, sys: -22, dia: -12, temp: 0.5, rhythm: 'tachy' },
-        desc: '<b>Akut Gaz Koliği:</b> Çekum ve büyük kolonda aşırı gaz birikimi, mezenterik gerilme ve ağrıya bağlı taşikardi (atda HR > 60 bpm kritik kolik uyarısıdır!).'
+        desc: '<b>Akut Gaz Koliği:</b> Çekum ve büyük kolonda aşırı gaz birikimi, mezenterik gerilme ve ağrıya bağlı taşikardi (atta HR > 60 bpm kritik kolik uyarısıdır!).'
       },
       {
         id: 'laminitis', name: '🦴 Akut Laminitis (P3 Rotasyonu)',
@@ -655,6 +670,7 @@
     patho.saved = [];
     A.clearGroup(patho.group);
     patho.active = null;
+    resetMonTx(true);
     const an = A.getCurAnimal();
     if (an) {
       A.ausc.bpm = A.SPECIES_BPM[an.id] || 84;
@@ -788,19 +804,112 @@
     }
   }
 
-  /* ---------- 3. 💓 Canlı ICU Vital Monitörü (EKG / SpO₂ / EtCO₂) ---------- */
+  /* ---------- 3. 💓 Canlı ICU Vital Monitörü & Acil Müdahale Simülatörü ---------- */
+  function syncMonTxUI() {
+    $$('#monTxBar button[data-tx]').forEach(b => b.classList.toggle('on', !!monTx[b.dataset.tx]));
+    // 3B patoloji halesine canlı tedavi tepkisi (diüretik/O2 ödemi küçültür)
+    if (patho.group && patho.group.children.length) {
+      const k = Math.max(0.28, 1 - (monTx.diur ? 0.42 : 0) - (monTx.o2 ? 0.22 : 0) - (monTx.fluid ? 0.12 : 0));
+      patho.group.children.forEach(obj => {
+        if (obj.material && obj.material.transparent) obj.material.opacity = Math.min(0.6, 0.26 * (patho.sev || 0.6) * k);
+        obj.scale.setScalar(0.85 + 0.22 * k);
+      });
+    }
+  }
+  function resetMonTx(silent) {
+    monTx.o2 = false; monTx.fluid = false; monTx.diur = false; monTx.antiarr = false;
+    syncMonTxUI();
+    if (!silent) showToast('↺ ICU tedavi müdahaleleri sıfırlandı');
+  }
   function currentVitals() {
     const an = A.getCurAnimal();
     const base = BASE_VITALS[an && an.id] || BASE_VITALS._def;
     const p = patho.active, s = p ? patho.sev : 0;
     const d = (p && p.v) || {};
-    const hr = Math.max(20, Math.round(base.hr + (d.hr || 0) * s));
-    const spo2 = Math.max(68, Math.min(100, Math.round(base.spo2 + (d.spo2 || 0) * s)));
-    const rr = Math.max(6, Math.round(base.rr + (d.rr || 0) * s));
-    const sys = Math.max(40, Math.round(base.sys + (d.sys || 0) * s));
-    const dia = Math.max(22, Math.round(base.dia + (d.dia || 0) * s));
+    let hr = base.hr + (d.hr || 0) * s;
+    let spo2 = base.spo2 + (d.spo2 || 0) * s;
+    let rr = base.rr + (d.rr || 0) * s;
+    let sys = base.sys + (d.sys || 0) * s;
+    let dia = base.dia + (d.dia || 0) * s;
     const temp = +(base.temp + (d.temp || 0) * s).toFixed(1);
-    return { hr, spo2, rr, sys, dia, temp, rhythm: (s > 0.25 && d.rhythm) ? d.rhythm : 'sinus' };
+    let rhythm = (s > 0.25 && d.rhythm) ? d.rhythm : 'sinus';
+
+    if (monTx.o2) { spo2 += 7; rr -= 6; }
+    if (monTx.fluid) { sys += 22; dia += 12; hr -= 14; }
+    if (monTx.diur) { spo2 += 5; rr -= 8; sys -= 4; }
+    if (monTx.antiarr) { if (rhythm === 'vpc' || rhythm === 'tachy') rhythm = 'sinus'; hr -= 18; }
+
+    hr = Math.max(20, Math.round(hr));
+    spo2 = Math.max(68, Math.min(100, Math.round(spo2)));
+    rr = Math.max(6, Math.round(rr));
+    sys = Math.max(40, Math.round(sys));
+    dia = Math.max(22, Math.round(dia));
+    return { hr, spo2, rr, sys, dia, temp, rhythm };
+  }
+
+  /* ---------- ✨ Katman Şeffaflığı (Kemik/Kas Cam Modu) & Canlı Stüdyo Işığı ---------- */
+  function clearLayerOpacitySaved(layerName) {
+    (layerOp.saved[layerName] || []).forEach(([m, mat]) => {
+      if (m.material && m.material !== mat && m.material.dispose) m.material.dispose();
+      m.material = mat;
+    });
+    layerOp.saved[layerName] = [];
+  }
+  function applyLayerOpacity(layerName, val) {
+    layerOp[layerName] = val;
+    const lbl = $(layerName === 'bone' ? '#oBoneOp' : '#oMuscOp');
+    if (lbl) lbl.textContent = Math.round(val * 100) + '%';
+    if (spot.part) clearSpotlight();
+    clearLayerOpacitySaved(layerName);
+    if (val >= 0.99) return;
+    const parts = (typeof Anat !== 'undefined' && Anat && Anat.parts) || [];
+    parts.forEach(p => {
+      if (!p.userData.info || p.userData.info.layer !== layerName) return;
+      p.traverse(m => {
+        if (!m.isMesh || !m.material || !m.material.clone) return;
+        layerOp.saved[layerName].push([m, m.material]);
+        const cm = m.material.clone();
+        cm.transparent = true;
+        cm.opacity = val;
+        cm.depthWrite = val > 0.65;
+        m.material = cm;
+      });
+    });
+  }
+  function applyStudioLightAngle(deg) {
+    if ($('#oLightAng')) $('#oLightAng').textContent = Math.round(deg) + '°';
+    const key = A.keyLight;
+    if (!key) return;
+    const bs = A.getBodySize() || 2;
+    const rad = (deg * Math.PI) / 180;
+    key.position.set(Math.cos(rad) * bs * 1.9, bs * 1.8, Math.sin(rad) * bs * 1.9);
+  }
+
+  /* ---------- 🔦 3B Anatomik Odak Karartma (Spotlight) ---------- */
+  function clearSpotlight() {
+    spot.saved.forEach(([m, mat]) => { m.material = mat; });
+    spot.saved = [];
+    spot.part = null;
+    if ($('#aSpot')) $('#aSpot').classList.remove('on');
+  }
+  function toggleSpotlight(targetPart) {
+    if (!targetPart) { clearSpotlight(); return false; }
+    if (spot.part === targetPart) { clearSpotlight(); showToast('🔦 Odak karartma kapatıldı'); return false; }
+    clearSpotlight();
+    spot.part = targetPart;
+    const parts = (typeof Anat !== 'undefined' && Anat && Anat.parts) || [];
+    parts.forEach(p => {
+      if (p === targetPart) return;
+      p.traverse(m => {
+        if (!m.isMesh) return;
+        spot.saved.push([m, m.material]);
+        m.material = ghostMatBase;
+      });
+    });
+    A.select(targetPart);
+    A.flyTo(new THREE.Box3().setFromObject(targetPart).getCenter(new THREE.Vector3()), targetPart);
+    showToast(`🔦 Spotlight: ${targetPart.userData.info.name}`);
+    return true;
   }
 
   function ekgSample(ph, rhythm, beatIdx) {
@@ -940,6 +1049,7 @@
   function hideCtx() { if (ctxEl) ctxEl.classList.add('hide'); }
   document.addEventListener('click', hideCtx);
   $('#c').addEventListener('contextmenu', e => {
+    hideCtx();
     const p = A.pick(e);
     if (!p || !ctxEl) return;
     e.preventDefault();
@@ -948,6 +1058,7 @@
     ctxEl.innerHTML = `
       <div class="ctxHead"><b>${inf.name}</b><small>${inf.latin || ''}</small></div>
       <button data-ca="focus">🎯 Yapıya Odaklan</button>
+      <button data-ca="spot">🔦 Odak Karartma (Spotlight)</button>
       <button data-ca="iso">🔍 Yalnızca Bunu Göster (İzole Et)</button>
       <button data-ca="ghost">👻 Cam Gibi Şeffaflaştır</button>
       <button data-ca="peel">🪒 Soyarak Kaldır (Gizle)</button>
@@ -956,12 +1067,13 @@
       <button data-ca="stl">🖨️ Bu Yapıyı .STL İndir</button>
     `;
     ctxEl.style.left = Math.min(e.clientX, window.innerWidth - 225) + 'px';
-    ctxEl.style.top = Math.min(e.clientY, window.innerHeight - 240) + 'px';
+    ctxEl.style.top = Math.min(e.clientY, window.innerHeight - 265) + 'px';
     ctxEl.classList.remove('hide');
     ctxEl.querySelectorAll('button').forEach(b => b.onclick = ev => {
       ev.stopPropagation();
       const act = b.dataset.ca;
       if (act === 'focus') A.flyTo(new THREE.Box3().setFromObject(p).getCenter(new THREE.Vector3()), p);
+      else if (act === 'spot') toggleSpotlight(p);
       else if (act === 'iso') {
         ((typeof Anat !== 'undefined' && Anat && Anat.parts) || []).forEach(q => q.visible = (q === p));
         A.st.layers[inf.layer] = true; A.st.iso = true;
@@ -1216,6 +1328,32 @@
   if ($('#btnMon')) $('#btnMon').onclick = () => toggleMon();
   if ($('#qBtnMon')) $('#qBtnMon').onclick = () => toggleMon(true);
   if ($('#monClose')) $('#monClose').onclick = () => toggleMon(false);
+  const TX_MSGS = {
+    o2: '💨 %100 Oksijen desteği uygulandı — SpO₂ yükseliyor, solunum rahatlıyor',
+    fluid: '💧 IV Kristaloid şok sıvısı verildi — Kan basıncı (NIBP) toparlanıyor',
+    diur: '💊 Furosemid IV uygulandı — Pulmoner ödem azalıyor, SpO₂ yükseliyor',
+    antiarr: '⚡ Lidokain bolusu verildi — VPC aritmisi baskılanıyor, HR düşüyor'
+  };
+  $$('#monTxBar button[data-tx]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.tx;
+    monTx[k] = !monTx[k];
+    syncMonTxUI();
+    showToast(monTx[k] ? TX_MSGS[k] : `↩️ ${btn.textContent.trim()} durduruldu`);
+  });
+  if ($('#monTxReset')) $('#monTxReset').onclick = () => resetMonTx(false);
+
+  if ($('#rBoneOp')) $('#rBoneOp').oninput = e => applyLayerOpacity('bone', +e.target.value);
+  if ($('#rMuscOp')) $('#rMuscOp').oninput = e => applyLayerOpacity('muscle', +e.target.value);
+  if ($('#rLightAng')) $('#rLightAng').oninput = e => applyStudioLightAngle(+e.target.value);
+  if ($('#btnStudioReset')) $('#btnStudioReset').onclick = () => {
+    if ($('#rBoneOp')) $('#rBoneOp').value = '1';
+    if ($('#rMuscOp')) $('#rMuscOp').value = '1';
+    if ($('#rLightAng')) $('#rLightAng').value = '48';
+    applyLayerOpacity('bone', 1);
+    applyLayerOpacity('muscle', 1);
+    applyStudioLightAngle(48);
+    showToast('↺ Katman şeffaflığı ve stüdyo ışığı sıfırlandı');
+  };
 
   if ($('#btnPeel')) $('#btnPeel').onclick = () => togglePeel();
   if ($('#qBtnPeel')) $('#qBtnPeel').onclick = () => togglePeel(true);
@@ -1304,7 +1442,13 @@
 
   window.__anatProLoad = (window.__anatProLoad || []).concat([() => {
     peel.stack = []; updatePeelCount();
+    clearSpotlight();
+    layerOp.saved = { bone: [], muscle: [] };
+    if (layerOp.bone < 0.99) applyLayerOpacity('bone', layerOp.bone);
+    if (layerOp.muscle < 0.99) applyLayerOpacity('muscle', layerOp.muscle);
+    if ($('#rLightAng')) applyStudioLightAngle(+$('#rLightAng').value);
     restorePatho();
+    syncHudOffsets();
     populatePathoSelect();
     countSceneTris();
     updateTelemetry(true);
@@ -1394,5 +1538,5 @@
     }
   }
 
-  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast };
+  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast, getVitals: currentVitals, toggleSpotlight, clearSpotlight, applyLayerOpacity };
 })();

@@ -217,7 +217,7 @@
   const DENTAL_DB = {
     dog: {
       formula: '2 × (I 3/3, C 1/1, P 4/4, M 2/3) = 42 Kalıcı Diş',
-      sum: 'Köpeklerde heterodont, difiyodont ve brakiyodont (kısa taçlı, gelişmiş köklü) diş yapısı bulunur. Üst 4. premolar (108/208) ve alt 1. molar (309/409) et kesmeye özelleşmiş sektoryal (karnasiyal) dişlerdir.',
+      sum: 'Köpeklerde heterodont, difiyodont ve brakiyodont (kısa taçlı ve gelişmiş köklü) diş yapısı bulunur. Üst 4. premolar (108/208) ve alt 1. molar (309/409) et kesmeye özelleşmiş sektoryal (karnasiyal) dişlerdir.',
       upper: [
         { code: 'I1', tri: '101/201', name: '1. Üst Kesici Diş (Dens incisivus I)', roots: 1, erupt: '3–4 ay', path: 'Periodontal plak birikimi ve yaşa bağlı yonca yaprağı (fleur-de-lis) loblarının silinmesi (1.5–2.5 yaş).' },
         { code: 'I2', tri: '102/202', name: '2. Üst Kesici Diş (Dens incisivus II)', roots: 1, erupt: '4 ay', path: 'Orta kesici diş; tüberkül aşınması 3.5–4.5 yaş tahmininde kullanılır.' },
@@ -853,6 +853,7 @@
   function exitIsolation(restore = true) {
     st.iso = false;
     if ($('#isoBar')) $('#isoBar').classList.add('hide');
+    if (window.__anatPro && window.__anatPro.clearSpotlight) window.__anatPro.clearSpotlight();
     if (restore) {
       Anat.parts.forEach(q => q.visible = true);
       $$('#navTree .nVis').forEach(b => b.classList.remove('off'));
@@ -1212,6 +1213,7 @@
       buildIntoSecondary(split.rightId);
     } else {
       renderer.setScissorTest(false);
+      if ($('#btnSplit')) $('#btnSplit').blur();
     }
     resize();
   }
@@ -2074,8 +2076,15 @@
     const cv = $('#radarCanvas'); if (!cv) return;
     const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     ctx.clearRect(0, 0, W, H);
-    const cx = W * .5, cy = H * .5 + 8, R = Math.min(W, H) * .33;
-    const labels = ['Kraniyal İndeks', 'Isırma Kuvveti', 'Ekstremite Oranı', 'Torasik Kapasite', 'Kortikal Yoğunluk', 'Nörokraniyal Oran'];
+    const cx = W * .5, cy = H * .5 + 10, R = Math.min(W, H) * .24;
+    const labels = [
+      ['Kraniyal', 'İndeks'],
+      ['Isırma', 'Kuvveti'],
+      ['Ekstremite', 'Oranı'],
+      ['Torasik', 'Kapasite'],
+      ['Kortikal', 'Yoğunluk'],
+      ['Nörokraniyal', 'Oran']
+    ];
     const N = labels.length;
 
     // Izgara halkaları
@@ -2090,17 +2099,19 @@
       ctx.strokeStyle = 'rgba(140,152,176,0.22)'; ctx.lineWidth = 1; ctx.stroke();
     });
 
-    // Eksen çizgileri ve etiketler
-    ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+    // Eksen çizgileri ve 2 satırlı etiketler (kenardan taşma önlenir)
+    ctx.font = 'bold 10.5px "Segoe UI", sans-serif';
     ctx.fillStyle = '#c5cee0';
     for (let i = 0; i < N; i++) {
       const a = -Math.PI / 2 + (i * 2 * Math.PI / N);
       const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y);
       ctx.strokeStyle = 'rgba(140,152,176,0.28)'; ctx.stroke();
-      const lx = cx + Math.cos(a) * (R + 24), ly = cy + Math.sin(a) * (R + 20);
+      const lx = cx + Math.cos(a) * (R + 12), ly = cy + Math.sin(a) * (R + 14);
       ctx.textAlign = Math.abs(Math.cos(a)) < .2 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
-      ctx.fillText(labels[i], lx, ly + 4);
+      const lines = labels[i];
+      ctx.fillText(lines[0], lx, ly - 1);
+      ctx.fillText(lines[1], lx, ly + 11);
     }
 
     const drawPoly = (vals, strokeCol, fillCol) => {
@@ -2883,9 +2894,13 @@
     clearGroup(surgGroup);
     if (surg.on) applySurgicalIncision();
   }
+  let savedCamBeforeTool = null;
   function toggleSurg(on) {
     surg.on = on !== undefined ? on : !surg.on;
-    if (surg.on) closeOtherClickModes('surg');
+    if (surg.on) {
+      if (!savedCamBeforeTool) savedCamBeforeTool = { id: curAnimal && curAnimal.id, pos: camera.position.clone(), target: controls.target.clone() };
+      closeOtherClickModes('surg');
+    }
     if ($('#btnSurg')) $('#btnSurg').classList.toggle('on', surg.on);
     if ($('#surgBar')) $('#surgBar').classList.toggle('hide', !surg.on);
     if (surg.on) {
@@ -2893,6 +2908,13 @@
       applySurgicalIncision();
     } else {
       clearGroup(surgGroup);
+      if (savedCamBeforeTool && curAnimal && savedCamBeforeTool.id === curAnimal.id) {
+        camera.position.copy(savedCamBeforeTool.pos);
+        controls.target.copy(savedCamBeforeTool.target);
+        controls.update();
+        flyGoal = null;
+      }
+      savedCamBeforeTool = null;
     }
   }
   function applySurgicalIncision(customPt) {
@@ -3179,7 +3201,13 @@
   function showPartInfo(p) {
     const i = p.userData.info, L = LAYERS[i.layer];
     $('#infoBody').innerHTML = `<span class="badge" style="background:${L[2]}">${L[0]}</span><h3>${i.name}</h3><em>${i.latin}</em><p>${i.desc}</p>
-      <div class="acts"><button id="aIso">Yalnızca bunu göster</button><button id="aAll">Tümünü göster</button><button id="aFoc">Odaklan</button><button id="aSpeak" title="Türkçe ve Latince telaffuzu sesli dinle">🔊 Telaffuz</button></div>`;
+      <div class="acts">
+        <button id="aIso" title="Yalnızca bu yapıyı göster">🔍 İzole Et</button>
+        <button id="aAll" title="Tüm gizlenen yapıları geri getir">👁️ Tümünü Göster</button>
+        <button id="aFoc" title="Kamerayı bu yapıya odakla">🎯 Odaklan</button>
+        <button id="aSpeak" title="Türkçe ve Latince telaffuzu sesli dinle">🔊 Telaffuz</button>
+        <button id="aSpot" class="spotBtn" title="Seçili yapıyı parlak tut, diğerlerini cam gibi şeffaflaştır">🔦 Odak Karartma (Spotlight)</button>
+      </div>`;
     $('#aIso').onclick = () => {
       Anat.parts.forEach(q => q.visible = (q === p));
       st.layers[i.layer] = true; st.iso = true;
@@ -3189,6 +3217,12 @@
     $('#aAll').onclick = () => exitIsolation(true);
     $('#aFoc').onclick = () => flyTo(partCenter(p), p);
     $('#aSpeak').onclick = () => { if (window.__anatPro && window.__anatPro.speak) window.__anatPro.speak(i.name, i.latin); };
+    $('#aSpot').onclick = () => {
+      if (window.__anatPro && window.__anatPro.toggleSpotlight) {
+        const active = window.__anatPro.toggleSpotlight(p);
+        $('#aSpot').classList.toggle('on', active);
+      }
+    };
   }
   function showAnimalInfo() {
     const a = curAnimal; if (!a) return;
@@ -3548,7 +3582,8 @@
       const dir = camera.position.clone().sub(controls.target);
       const ratio = (split.size2 || 1) / (bodySize || 1);
       const ctr2 = split.bbox2.getCenter(V());
-      camera2.position.copy(ctr2).add(dir.multiplyScalar(ratio));
+      const dist2 = Math.max(dir.length() * ratio, (split.size2 || 1) * 1.55);
+      camera2.position.copy(ctr2).add(dir.clone().normalize().multiplyScalar(dist2));
       camera2.lookAt(ctr2);
       renderer.setViewport(hw, 0, w - hw, h);
       renderer.setScissor(hw, 0, w - hw, h);
@@ -3560,12 +3595,21 @@
   function loop() {
     requestAnimationFrame(loop);
     const t = clock.getElapsedTime();
-    if (st.anim) Anat.anim.forEach(a => {
-      if (!a.base) return; let k = 1;
-      if (a.type === 'heart') { const ph = (t * 1.6) % 1; k = 1 + .09 * Math.exp(-Math.pow((ph - .12) * 12, 2)) + .05 * Math.exp(-Math.pow((ph - .38) * 14, 2)); }
-      else k = 1 + .05 * (a.k || 1) * Math.sin(t * 1.9);
-      a.obj.scale.copy(a.base).multiplyScalar(k);
-    });
+    if (st.anim) {
+      const vit = (window.__anatPro && window.__anatPro.getVitals) ? window.__anatPro.getVitals() : null;
+      const beatHz = vit ? (vit.hr / 60) : 1.5;
+      const respHz = vit ? (vit.rr / 60) : 0.32;
+      Anat.anim.forEach(a => {
+        if (!a.base) return; let k = 1;
+        if (a.type === 'heart') {
+          const ph = (t * beatHz) % 1;
+          k = 1 + .10 * Math.exp(-Math.pow((ph - .12) * 13, 2)) + .045 * Math.exp(-Math.pow((ph - .36) * 15, 2));
+        } else {
+          k = 1 + .055 * (a.k || 1) * Math.sin(t * respHz * Math.PI * 2);
+        }
+        a.obj.scale.copy(a.base).multiplyScalar(k);
+      });
+    }
     updateBiomechanics(t);
     updateAuscAndPcg(t);
     updateFlowParticles(t);
@@ -3650,7 +3694,7 @@
     if (qs.get('e')) { st.exp = +qs.get('e'); applyExplode(); }
   }, 400);
   window.__anat = {
-    st, loadAnimal, ANIMALS, SCANS, setView, renderer, scene, camera, controls,
+    st, loadAnimal, ANIMALS, SCANS, setView, renderer, scene, camera, controls, keyLight: key,
     applyLayers, applyExplode, applyClip, applySkin, applyXray, select, pick, pickSurface,
     flyTo, setAnatCompassView, rebuildPins, exitIsolation, exportSTL, closeOtherClickModes,
     setTheme, clearGroup, ausc, SCALE_CM, LAYERS, SPECIES_BPM,
