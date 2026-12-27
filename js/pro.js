@@ -700,6 +700,7 @@
   }
 
   function applyPathology(idx, sev) {
+    if (A.clearHover) A.clearHover();
     restorePatho();
     const an = A.getCurAnimal(); if (!an) return;
     const list = PATHO_DB[an.id] || PATHO_DB._default;
@@ -856,6 +857,7 @@
     layerOp.saved[layerName] = [];
   }
   function applyLayerOpacity(layerName, val) {
+    if (A.clearHover) A.clearHover();
     layerOp[layerName] = val;
     const lbl = $(layerName === 'bone' ? '#oBoneOp' : '#oMuscOp');
     if (lbl) lbl.textContent = Math.round(val * 100) + '%';
@@ -894,6 +896,7 @@
   }
   function toggleSpotlight(targetPart) {
     if (!targetPart) { clearSpotlight(); return false; }
+    if (A.clearHover) A.clearHover();
     if (spot.part === targetPart) { clearSpotlight(); showToast('🔦 Odak karartma kapatıldı'); return false; }
     clearSpotlight();
     spot.part = targetPart;
@@ -1538,5 +1541,5 @@
     }
   }
 
-  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast, getVitals: currentVitals, toggleSpotlight, clearSpotlight, applyLayerOpacity };
+  window.__anatPro = { toggleMpr, togglePatho, toggleMon, togglePeel, toggleOsce, toggleHelp, openCmd, applyPathology, speak, shareCurrentView, buildShareUrl, showToast, getVitals: currentVitals, toggleSpotlight, clearSpotlight, isSpotlightActive: () => !!spot.part, applyLayerOpacity };
 })();

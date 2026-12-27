@@ -145,7 +145,7 @@
   const split = { on: false, rightId: 'scan_cat', root2: null, bbox2: new T.Box3(), size2: 1 };
   const draw = { on: false, tool: 'pen', color: '#ef4444', strokes: [], cur: null };
   const tour = { on: false, idx: 0, step: 0, auto: false, timer: null, list: [] };
-  const bio = { on: false, spd: 1, amp: 1 };
+  const bio = { on: false, mode: 'trot', spd: 1, amp: 1 };
   const morph = { skull: 0, bcs: 5, age: 1 };
   const sim = { on: false, idx: 0 };
   const rec = { on: false, mr: null, chunks: [], timer: null, sec: 0, prevAuto: false };
@@ -469,6 +469,9 @@
         p.position.set(pos[0], pos[1], pos[2]); p.scale.set(sc[0], sc[1], 1); p.lookAt(0, 0, 0); envScene.add(p);
       };
       addPanel(0xfff6ea, [0, 6, 4], [8, 5]);
+      addPanel(0xffffff, [0, 7, 1.5], [10, 2.2]);
+      addPanel(0xffffff, [2.5, 5.5, -3], [8, 1.8]);
+      addPanel(0x7dd3fc, [-5, 2.5, -4], [7, 4]);
       addPanel(0x9ec8ff, [-6, 3, -4], [6, 5]);
       addPanel(0xffdfb8, [6, 1, 3], [5, 4]);
       addPanel(0x283244, [0, -5, 0], [10, 10]);
@@ -484,6 +487,23 @@
   const fill = new T.DirectionalLight(0xffddb8, .36); fill.position.set(-3, 1, 4); scene.add(fill);
   const ground = new T.Mesh(new T.CircleGeometry(6, 64), new T.ShadowMaterial({ opacity: .38 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const grid = new T.GridHelper(12, 48, 0x2f4160, 0x1a2436); grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
+  // Kalibre Edilmiş Medikal Döner Platform Halkası (Turntable Pedestal Ring)
+  const pedestalRing = new T.Group();
+  const prMat = new T.MeshBasicMaterial({ color: 0x27d3c3, transparent: true, opacity: .24, side: T.DoubleSide, depthWrite: false });
+  const prOuter = new T.Mesh(new T.RingGeometry(0.985, 1.0, 96), prMat);
+  prOuter.rotation.x = -Math.PI / 2;
+  const prInner = new T.Mesh(new T.RingGeometry(0.76, 0.768, 96), new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: .14, side: T.DoubleSide, depthWrite: false }));
+  prInner.rotation.x = -Math.PI / 2;
+  pedestalRing.add(prOuter, prInner);
+  for (let i = 0; i < 4; i++) {
+    const tick = new T.Mesh(new T.PlaneGeometry(0.018, 0.11), prMat);
+    const ang = (i * Math.PI) / 2;
+    tick.rotation.x = -Math.PI / 2;
+    tick.rotation.z = ang;
+    tick.position.set(Math.sin(ang) * 0.94, 0, Math.cos(ang) * 0.94);
+    pedestalRing.add(tick);
+  }
+  scene.add(pedestalRing);
   const plane = new T.Plane(V(0, 0, -1), 1e5);
 
   // Karşılaştırmalı İkili Görünüm (Split-Screen) için 2. Sahne ve Kamera
@@ -699,17 +719,21 @@
     const fac = { skin: 1.7, muscle: 1.15, bone: .55, organ: .9, vessel: .35, nerve: .25 };
     Anat.parts.forEach(p => {
       const c = partCenter(p), d = c.clone().sub(ctr); d.x *= .65; d.z *= 1.3; if (d.lengthSq() < 1e-8) d.set(0, 1, 0);
-      p.userData.base = p.position.clone(); p.userData.baseRot = p.rotation.clone(); p.userData.baseScale = p.scale.clone(); p.userData.c3d = c.clone();
+      p.userData.base = p.position.clone(); p.userData.baseRot = p.rotation.clone(); p.userData.baseQuat = p.quaternion.clone(); p.userData.baseScale = p.scale.clone(); p.userData.c3d = c.clone();
       p.userData.dir = d.normalize(); p.userData.fac = fac[p.userData.info.layer] || 1;
     });
     assignBioRoles(a);
     Anat.anim.forEach(an => { an.base = an.obj.scale.clone(); });
     if (a.isScan) st.layers.bone = true;
     const sop = a.cfg.skinOpacity ?? .16; st.skinOp = sop; $('#rSkin').value = sop;
-    const gy = Anat.meta.ground ?? 0; ground.position.y = gy; grid.position.y = gy; ground.visible = grid.visible = $('#cGrid').checked && a.id !== 'fish';
+    const gy = Anat.meta.ground ?? 0; ground.position.y = gy; grid.position.y = gy;
+    pedestalRing.position.set(ctr.x, gy + .002, ctr.z);
+    const prRad = Math.max(bbox.getSize(V()).x, bbox.getSize(V()).z) * .62 || 1.2;
+    pedestalRing.scale.set(prRad, 1, prRad);
+    ground.visible = grid.visible = pedestalRing.visible = $('#cGrid').checked && a.id !== 'fish';
     resetMorph(false);
     refreshAll();
-    setView('free');
+    setView('free', true);
     controls.minDistance = bodySize * .06; controls.maxDistance = bodySize * 6;
     key.position.set(bodySize * 1.2, bodySize * 1.8, bodySize * 1.4);
     const sc = key.shadow.camera; sc.left = sc.bottom = -bodySize; sc.right = sc.top = bodySize; sc.far = bodySize * 6; sc.updateProjectionMatrix();
@@ -824,9 +848,11 @@
     document.body.classList.toggle('theme-ct', st.theme === 'ct');
     document.body.classList.toggle('theme-thermal', st.theme === 'thermal');
     grid.material.opacity = st.theme === 'atlas' ? .22 : .55;
+    prMat.opacity = st.theme === 'atlas' ? .14 : .24;
     $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === st.theme));
     if ($('#btnTheme')) $('#btnTheme').classList.toggle('on', st.theme !== 'studio');
     if (!Anat.root) return;
+    setHoverHL(null);
     if (st.sel) setHL(st.sel, false);
     const useOverride = st.xray || st.theme === 'ct' || st.theme === 'thermal';
     Anat.root.traverse(m => {
@@ -1522,58 +1548,109 @@
     }
   }
 
-  /* ---------- 🦴 3B Biyomekanik Hareket & Çene Isırma Simülasyonu ---------- */
+  /* ---------- 🦴 Gerçek Eklem Pivotlu 3B Biyomekanik Hareket & 4 Mod Motoru ---------- */
+  const BIO_BITE_N = { dog: 980, cat: 310, horse: 1250, cow: 1100, eagle: 420, scan_shark: 2400, scan_canis: 1350, scan_cat: 520, scan_cetacean: 1650, scan_diodon: 880 };
+  const _qTmp = new T.Quaternion(), _offTmp = V();
+  const AXIS_Z = V(0, 0, 1), AXIS_X = V(1, 0, 0), AXIS_Y = V(0, 1, 0);
+  function applyPivotRot(p, basePos, pivot, axis, angle) {
+    _qTmp.setFromAxisAngle(axis, angle);
+    _offTmp.copy(basePos).sub(pivot).applyQuaternion(_qTmp);
+    p.position.copy(pivot).add(_offTmp);
+    if (p.userData.baseQuat) p.quaternion.copy(_qTmp).multiply(p.userData.baseQuat);
+  }
   function assignBioRoles(a) {
-    const gmin = bbox.min, gspan = bbox.getSize(V());
+    const gmin = bbox.min, gmax = bbox.max, gspan = bbox.getSize(V());
+    // Gerçek anatomik eklem pivotlarını doğrudan iskeletten bul
+    const findAvgCenter = (re, zCond) => {
+      const acc = V(); let cnt = 0;
+      Anat.parts.forEach(p => {
+        const inf = p.userData.info; if (!inf) return;
+        const c = p.userData.c3d;
+        if (zCond && !zCond(c.z)) return;
+        if (re.test(inf.name + ' ' + inf.latin)) { acc.add(c); cnt++; }
+      });
+      return cnt ? acc.divideScalar(cnt) : null;
+    };
+    const shL = findAvgCenter(/kürek|scapula/i, z => z > 0) || V(lerp(gmin.x, gmax.x, .62), lerp(gmin.y, gmax.y, .58), gmax.z * .55);
+    const shR = findAvgCenter(/kürek|scapula/i, z => z < 0) || V(lerp(gmin.x, gmax.x, .62), lerp(gmin.y, gmax.y, .58), gmin.z * .55);
+    const hipL = findAvgCenter(/acetabulum|kalça eklem/i, z => z > 0) || V(lerp(gmin.x, gmax.x, .28), lerp(gmin.y, gmax.y, .60), gmax.z * .55);
+    const hipR = findAvgCenter(/acetabulum|kalça eklem/i, z => z < 0) || V(lerp(gmin.x, gmax.x, .28), lerp(gmin.y, gmax.y, .60), gmin.z * .55);
+    const jawPart = Anat.parts.find(p => /alt çene|mandibul/i.test(p.userData.info.name + ' ' + p.userData.info.latin));
+    let tmj = V(lerp(gmin.x, gmax.x, .78), lerp(gmin.y, gmax.y, .68), 0);
+    if (jawPart) {
+      const jb = new T.Box3().setFromObject(jawPart);
+      tmj = V(lerp(jb.min.x, jb.max.x, .12), lerp(jb.min.y, jb.max.y, .78), (jb.min.z + jb.max.z) * .5);
+    }
+    const neckBase = findAvgCenter(/atlas \(c1|c7|servikal omur c7/i) || V(lerp(gmin.x, gmax.x, .66), lerp(gmin.y, gmax.y, .66), 0);
+    const tailBase = findAvgCenter(/sakral|os sacrum|cd1\b/i) || V(lerp(gmin.x, gmax.x, .22), lerp(gmin.y, gmax.y, .68), 0);
+
     Anat.parts.forEach(p => {
       const inf = p.userData.info, txt = (inf.name + ' ' + inf.latin).toLocaleLowerCase('tr');
       const c = p.userData.c3d;
       const nx = (c.x - gmin.x) / (gspan.x || 1), ny = (c.y - gmin.y) / (gspan.y || 1), nz = (c.z - gmin.z) / (gspan.z || 1);
-      let role = 'none', pivot = c.clone();
+      let role = 'none', pivot = c.clone(), tailFrac = 0;
+
       if (a.id === 'scan_canis' || a.id === 'scan_cat' || a.id === 'scan_cetacean' || a.id === 'scan_shark' || a.id === 'scan_diodon') {
         if (/alt çene|mandibul|meckel|dentale|gaga/i.test(txt) || ny < .42) {
           role = 'jaw_lower';
-          pivot = V(lerp(gmin.x, bbox.max.x, .35), lerp(gmin.y, bbox.max.y, .45), c.z);
+          pivot = V(lerp(gmin.x, gmax.x, .25), lerp(gmin.y, gmax.y, .46), 0);
         } else {
           role = 'jaw_upper';
-          pivot = V(lerp(gmin.x, bbox.max.x, .35), lerp(gmin.y, bbox.max.y, .52), c.z);
+          pivot = V(lerp(gmin.x, gmax.x, .25), lerp(gmin.y, gmax.y, .54), 0);
         }
       } else if (a.id === 'fish') {
         role = 'fish_swim';
       } else if (a.id === 'eagle') {
-        if (/humerus|radius|ulna|karpometakarpus|kanat|uçuş/i.test(txt)) {
-          role = nz >= .5 ? 'wing_l' : 'wing_r';
-          pivot = V(c.x, lerp(gmin.y, bbox.max.y, .62), lerp(gmin.z, bbox.max.z, .5));
-        } else if (/kuyruk|rektri/i.test(txt)) {
-          role = 'tail_wag';
+        if (/humerus|radius|ulna|karpometakarpus|kanat|uçuş|primer|sekonder/i.test(txt)) {
+          role = c.z >= 0 ? 'wing_l' : 'wing_r';
+          pivot = c.z >= 0 ? shL.clone() : shR.clone();
+        } else if (/kuyruk|rektri|pigostil/i.test(txt)) {
+          role = 'tail_wag'; pivot = tailBase.clone(); tailFrac = clamp((tailBase.x - c.x) / Math.max(gspan.x * .25, .05), 0, 1);
+        } else if (/alt çene|mandibul|alt gaga/i.test(txt)) {
+          role = 'jaw_lower'; pivot = tmj.clone();
         }
       } else {
-        // Dört ayaklılar (dog, cat, horse, cow) ve kaplumbağa iskeleti (scan_tortoise)
-        if (/alt çene|mandibul/i.test(txt)) {
-          role = 'jaw_lower';
-          pivot = V(c.x - gspan.x * .08, c.y + gspan.y * .05, c.z);
-        } else if (/kafatası|cranium|boyun|rostral|boynuz|cornu|göz|kulak|beyin/i.test(txt)) {
-          role = 'head_nod';
-          pivot = V(lerp(gmin.x, bbox.max.x, .62), lerp(gmin.y, bbox.max.y, .65), c.z);
-        } else if (/kuyruk|kaudal/i.test(txt)) {
-          role = 'tail_wag';
-          pivot = V(lerp(gmin.x, bbox.max.x, .18), lerp(gmin.y, bbox.max.y, .68), c.z);
-        } else if (/skapula|humerus|radius|ulna|karpus|metakarpus|ön parmak|ön ekstremite|biseps|triseps|deltoid|brakiyal|toynak.*ön/i.test(txt)) {
-          role = nz >= .5 ? 'limb_fl' : 'limb_fr';
-          pivot = V(c.x, lerp(gmin.y, bbox.max.y, .58), c.z);
-        } else if (/femur|tibia|fibula|patella|tarsus|kalkaneus|metatarsus|arka parmak|arka bacak|arka ekstremite|kuadriseps|hamstring|gluteal|gastroknemius|siyatik/i.test(txt)) {
-          role = nz >= .5 ? 'limb_hl' : 'limb_hr';
-          pivot = V(c.x, lerp(gmin.y, bbox.max.y, .60), c.z);
+        // Dört ayaklılar (dog, cat, horse, cow) ve kaplumbağa
+        if (/alt çene|mandibul|dil \(lingua\)/i.test(txt)) {
+          role = 'jaw_lower'; pivot = tmj.clone();
+        } else if (/masseter|temporal kas/i.test(txt)) {
+          role = 'jaw_muscle'; pivot = c.clone();
+        } else if (/kafatası|cranium|diş|dental|boynuz|cornu|göz|optik|kulak|beyin|boyun derisi|yele/i.test(txt)) {
+          role = 'head_nod'; pivot = neckBase.clone();
+        } else if (/kuyruk|kaudal|cd\d/i.test(txt)) {
+          role = 'tail_wag'; pivot = tailBase.clone(); tailFrac = clamp((tailBase.x - c.x) / Math.max(tailBase.x - gmin.x, .05), 0, 1);
+        } else if (/kaburga|costa|interkostal|kosta kıkırdak/i.test(txt)) {
+          role = c.z >= 0 ? 'rib_l' : 'rib_r';
+          pivot = V(c.x, lerp(gmin.y, gmax.y, .68), 0);
+        } else if (/diyafram|diaphragma/i.test(txt)) {
+          role = 'diaphragm'; pivot = c.clone();
+        } else if (/humerus|radius|ulna|karpal|metakarpal|proksimal falanks.*ön|orta falanks.*ön|distal falanks.*ön|ön.*deri|ön.*bacak|ön.*kas|biceps brachii|triceps brachii|deltoid|supraspinatus|infraspinatus|ekstansör karpi|fleksör karpi|aksiller|brakiyal|sefalik|ulnar|radial|median sinir|toynak|pati yastığı|pençe/i.test(txt) && c.x > (shL.x + hipL.x) * .45) {
+          role = c.z >= 0 ? 'limb_fl' : 'limb_fr';
+          pivot = c.z >= 0 ? shL.clone() : shR.clone();
+        } else if (/femur|tibia|fibula|patella|tarsal|calcaneus|metatarsal|arka.*deri|arka.*bacak|arka.*kas|gluteal|biceps femoris|semitendinosus|quadriceps|gastrocnemius|tibialis|femoral|safen|siyatik|toynak|pati yastığı|pençe/i.test(txt) && c.x <= (shL.x + hipL.x) * .45) {
+          role = c.z >= 0 ? 'limb_hl' : 'limb_hr';
+          pivot = c.z >= 0 ? hipL.clone() : hipR.clone();
+        } else if (/omur|intervertebral|gövde derisi|longissimus|latissimus|rektus|oblik|sternum|sternebra|manubrium|ksifoid|akciğer|kalp|karaciğer|mide|rumen|bağırsak|dalak|böbrek/i.test(txt)) {
+          role = 'torso'; pivot = V((shL.x + hipL.x) * .5, lerp(gmin.y, gmax.y, .55), 0);
         }
       }
       p.userData.bioRole = role;
       p.userData.bioPivot = pivot;
       p.userData.bioNx = nx;
+      p.userData.bioTailFrac = tailFrac;
     });
-    if ($('#bioModeTxt')) {
-      const isSkull = a.id === 'scan_canis' || a.id === 'scan_cat' || a.id === 'scan_cetacean' || a.id === 'scan_shark' || a.id === 'scan_diodon';
-      $('#bioModeTxt').textContent = isSkull ? '🦷 Temporomandibular Çene Isırma Kinematiği' : (a.id === 'eagle' ? '🦅 Kanat Çırpma & Uçuş Kinematiği' : (a.id === 'fish' ? '🐟 Karangiform Yüzme Dalga Kinematiği' : '🐾 Dört Ayaklı Yürüyüş & Eklem Kinematiği'));
+    if (a.id === 'scan_canis' || a.id === 'scan_cat' || a.id === 'scan_cetacean' || a.id === 'scan_shark' || a.id === 'scan_diodon') {
+      bio.mode = 'bite';
     }
+    $$('#bioGaitSeg button').forEach(b => b.classList.toggle('on', b.dataset.bg === bio.mode));
+  }
+  function resetBioPose() {
+    Anat.parts.forEach(p => {
+      if (p.userData.baseQuat) p.quaternion.copy(p.userData.baseQuat);
+      else if (p.userData.baseRot) p.rotation.copy(p.userData.baseRot);
+      if (p.userData.baseScale) p.scale.copy(p.userData.baseScale);
+    });
+    applyExplode();
   }
   function toggleBio(on) {
     bio.on = on !== undefined ? on : !bio.on;
@@ -1581,52 +1658,83 @@
     if ($('#btnBio')) $('#btnBio').classList.toggle('on', bio.on);
     if ($('#bioBar')) $('#bioBar').classList.toggle('hide', !bio.on);
     if (!bio.on) {
-      Anat.parts.forEach(p => {
-        if (p.userData.baseRot) p.rotation.copy(p.userData.baseRot);
-      });
-      applyExplode();
+      resetBioPose();
+      if ($('#bioForceTxt')) $('#bioForceTxt').textContent = '';
     }
   }
   function updateBiomechanics(t) {
     if (!bio.on || !Anat.parts.length) return;
     const w = t * 2.8 * bio.spd, A = bio.amp, kExp = st.exp * bodySize * .22;
-    const bite = Math.max(0, Math.sin(w)) * .32 * A;
-    const gait = Math.sin(w) * .22 * A;
+    const forceEl = $('#bioForceTxt');
+    const mode = bio.mode || 'trot';
+    const basePosTmp = V();
+
+    // Canlı telemetri (Isırma kuvveti veya solunum fazı)
+    if (forceEl && curAnimal) {
+      if (mode === 'bite') {
+        const clench = Math.pow(Math.max(0, -Math.sin(w * 1.15)), 1.6);
+        const nMax = BIO_BITE_N[curAnimal.id] || 650;
+        forceEl.textContent = `⚡ ${Math.round(nMax * clench * Math.min(A, 1.4))} N`;
+      } else if (mode === 'resp') {
+        const ins = Math.cos(w * .75) >= 0;
+        forceEl.textContent = ins ? '↑ İnspirasyon' : '↓ Ekspirasyon';
+      } else {
+        forceEl.textContent = mode === 'gallop' ? '🐎 2-Faz Dörtnal' : '🐾 Çapraz Tırıs';
+      }
+    }
+
     Anat.parts.forEach(p => {
       const r = p.userData.bioRole;
-      p.position.copy(p.userData.base).addScaledVector(p.userData.dir, kExp * p.userData.fac);
-      p.rotation.copy(p.userData.baseRot);
+      basePosTmp.copy(p.userData.base).addScaledVector(p.userData.dir, kExp * p.userData.fac);
+      p.position.copy(basePosTmp);
+      if (p.userData.baseQuat) p.quaternion.copy(p.userData.baseQuat);
+      if (p.userData.baseScale) p.scale.copy(p.userData.baseScale);
       if (!r || r === 'none') return;
-      if (r === 'jaw_lower') {
-        p.rotation.z = p.userData.baseRot.z - bite;
-        p.position.y -= bite * bodySize * .065;
-      } else if (r === 'jaw_upper') {
-        p.rotation.z = p.userData.baseRot.z + bite * .15;
-        p.position.y += bite * bodySize * .015;
-      } else if (r === 'head_nod') {
-        p.position.y += Math.sin(w * 2) * bodySize * .012 * A;
-        p.rotation.z = p.userData.baseRot.z + Math.sin(w) * .045 * A;
-      } else if (r === 'tail_wag') {
-        p.rotation.y = p.userData.baseRot.y + Math.sin(w * 1.8) * .18 * A;
-        p.position.z += Math.sin(w * 1.8) * bodySize * .025 * A;
-      } else if (r === 'limb_fl' || r === 'limb_hr') {
-        p.rotation.z = p.userData.baseRot.z + gait;
-        p.position.x += gait * bodySize * .045;
-      } else if (r === 'limb_fr' || r === 'limb_hl') {
-        p.rotation.z = p.userData.baseRot.z - gait;
-        p.position.x -= gait * bodySize * .045;
-      } else if (r === 'wing_l') {
-        const flap = Math.sin(w * 1.4) * .28 * A;
-        p.rotation.x = p.userData.baseRot.x + flap;
-        p.position.y += flap * bodySize * .08;
-      } else if (r === 'wing_r') {
-        const flap = Math.sin(w * 1.4) * .28 * A;
-        p.rotation.x = p.userData.baseRot.x - flap;
-        p.position.y += flap * bodySize * .08;
-      } else if (r === 'fish_swim') {
-        const wave = Math.sin(w * 1.8 - p.userData.bioNx * 4.5) * bodySize * .032 * A * (1.15 - p.userData.bioNx * .6);
+
+      const pv = p.userData.bioPivot || basePosTmp;
+      if (r === 'wing_l' || r === 'wing_r') {
+        const sgn = r === 'wing_l' ? 1 : -1;
+        applyPivotRot(p, basePosTmp, pv, AXIS_X, sgn * Math.sin(w * 1.35) * .30 * A);
+        return;
+      }
+      if (r === 'fish_swim') {
+        const wave = Math.sin(w * 1.8 - p.userData.bioNx * 4.5) * bodySize * .030 * A * (1.15 - p.userData.bioNx * .6);
         p.position.z += wave;
-        p.rotation.y = p.userData.baseRot.y + wave * 1.8;
+        p.rotation.y += wave * 1.6;
+        return;
+      }
+
+      if (mode === 'trot') {
+        const swing = Math.sin(w) * .25 * A;
+        if (r === 'limb_fl' || r === 'limb_hr') applyPivotRot(p, basePosTmp, pv, AXIS_Z, swing);
+        else if (r === 'limb_fr' || r === 'limb_hl') applyPivotRot(p, basePosTmp, pv, AXIS_Z, -swing);
+        else if (r === 'torso') p.position.y += Math.abs(Math.sin(w)) * bodySize * .012 * A;
+        else if (r === 'head_nod' || r === 'jaw_lower') applyPivotRot(p, basePosTmp, pv, AXIS_Z, Math.sin(w * 2) * .035 * A);
+        else if (r === 'tail_wag') applyPivotRot(p, basePosTmp, pv, AXIS_Y, Math.sin(w * 1.6 - p.userData.bioTailFrac * 2.4) * .24 * A * (.25 + p.userData.bioTailFrac));
+      } else if (mode === 'gallop') {
+        const fSw = Math.sin(w) * .34 * A;
+        const hSw = Math.sin(w + 2.35) * .36 * A;
+        if (r === 'limb_fl' || r === 'limb_fr') applyPivotRot(p, basePosTmp, pv, AXIS_Z, fSw);
+        else if (r === 'limb_hl' || r === 'limb_hr') applyPivotRot(p, basePosTmp, pv, AXIS_Z, hSw);
+        else if (r === 'torso') {
+          p.position.y += Math.abs(Math.sin(w + .4)) * bodySize * .022 * A;
+          applyPivotRot(p, basePosTmp, pv, AXIS_Z, Math.sin(w + .6) * .045 * A);
+        } else if (r === 'head_nod' || r === 'jaw_lower') applyPivotRot(p, basePosTmp, pv, AXIS_Z, -Math.sin(w + .4) * .07 * A);
+        else if (r === 'tail_wag') applyPivotRot(p, basePosTmp, pv, AXIS_Z, Math.sin(w - p.userData.bioTailFrac * 1.8) * .16 * A * (.3 + p.userData.bioTailFrac));
+      } else if (mode === 'bite') {
+        const open = Math.max(0, Math.sin(w * 1.15));
+        const clench = Math.pow(Math.max(0, -Math.sin(w * 1.15)), 1.6);
+        if (r === 'jaw_lower') applyPivotRot(p, basePosTmp, pv, AXIS_Z, -open * .38 * A);
+        else if (r === 'jaw_upper') applyPivotRot(p, basePosTmp, pv, AXIS_Z, open * .10 * A);
+        else if (r === 'jaw_muscle') p.scale.multiplyScalar(1 + clench * .18 * A);
+      } else if (mode === 'resp') {
+        const ins = Math.sin(w * .75);
+        if (r === 'rib_l') applyPivotRot(p, basePosTmp, pv, AXIS_X, -ins * .07 * A);
+        else if (r === 'rib_r') applyPivotRot(p, basePosTmp, pv, AXIS_X, ins * .07 * A);
+        else if (r === 'diaphragm') {
+          p.position.x -= ins * bodySize * .018 * A;
+          p.scale.x *= (1 + ins * .14 * A);
+        }
       }
     });
   }
@@ -2307,7 +2415,20 @@
     ctx.stroke();
   }
 
-  /* ---------- 🩸 Canlı Hemodinamik Kan Akışı & Sinir İmpulsu Partikülleri ---------- */
+  /* ---------- 🩸 Gerçek Damar & Sinir Yolu Hemodinamik Akış (Radial Glow Bokeh) ---------- */
+  const flowSpriteTex = (function () {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    const g = cv.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, 'rgba(255,255,255,1)');
+    rg.addColorStop(.28, 'rgba(255,255,255,.88)');
+    rg.addColorStop(.65, 'rgba(255,255,255,.22)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    const tex = new T.CanvasTexture(cv);
+    tex.needsUpdate = true;
+    return tex;
+  })();
   function rebuildFlowParticles() {
     while (flowGroup.children.length) {
       const o = flowGroup.children[0];
@@ -2317,31 +2438,70 @@
     }
     flow.points = null; flow.data = [];
     if (!flow.on || !Anat.parts.length) return;
-    const N = 260;
+    const paths = [];
+    const extractPaths = (layerName, defaultKind) => {
+      const grp = Anat.layers[layerName];
+      if (!grp) return;
+      grp.traverse(m => {
+        if (!m.isMesh || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+        const pos = m.geometry.attributes.position;
+        if (pos.count < 8) return;
+        m.updateMatrixWorld(true);
+        const samples = Math.min(28, Math.max(10, Math.floor(pos.count / 12)));
+        const pts = [];
+        for (let i = 0; i < samples; i++) {
+          const idx = Math.floor((i / (samples - 1)) * (pos.count - 1));
+          const v = new T.Vector3().fromBufferAttribute(pos, idx).applyMatrix4(m.matrixWorld);
+          if (!pts.length || pts[pts.length - 1].distanceToSquared(v) > 1e-6) pts.push(v);
+        }
+        if (pts.length < 3) return;
+        let owner = m; while (owner && !(owner.userData && owner.userData.info)) owner = owner.parent;
+        const nm = (owner && owner.userData.info ? owner.userData.info.name + ' ' + owner.userData.info.latin : '').toLocaleLowerCase('tr');
+        let kind = defaultKind;
+        if (layerName === 'vessel') kind = /ven|juguler|kava|sefalik|safen/.test(nm) ? 1 : 0;
+        paths.push({ pts, kind });
+      });
+    };
+    extractPaths('vessel', 0);
+    extractPaths('nerve', 2);
+
+    const N = paths.length ? 420 : 220;
     const positions = new Float32Array(N * 3);
     const colors = new Float32Array(N * 3);
-    const bmin = bbox.min, bmax = bbox.max, ctr = bbox.getCenter(V());
+    const bmin = bbox.min, bmax = bbox.max;
     for (let i = 0; i < N; i++) {
-      const kind = i % 3; // 0: arteriyel (kırmızı), 1: venöz (mavi), 2: nöral impuls (sarı-yeşil)
-      const col = kind === 0 ? new T.Color(0xff2a55) : (kind === 1 ? new T.Color(0x38bdf8) : new T.Color(0xa3e635));
-      colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
-      flow.data.push({
-        kind,
-        phase: Math.random(),
-        laneY: lerp(bmin.y + (bmax.y - bmin.y) * .25, bmax.y - (bmax.y - bmin.y) * .18, Math.random()),
-        laneZ: lerp(bmin.z * .55, bmax.z * .55, Math.random()),
-        spd: (kind === 2 ? 1.45 : .75) * (.8 + Math.random() * .4)
-      });
+      if (paths.length) {
+        const picked = paths[i % paths.length];
+        const col = picked.kind === 0 ? new T.Color(0xff3355) : (picked.kind === 1 ? new T.Color(0x38bdf8) : new T.Color(0xbef264));
+        colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+        flow.data.push({
+          pts: picked.pts, kind: picked.kind, phase: Math.random(),
+          spd: (picked.kind === 2 ? 1.35 : (picked.kind === 0 ? .88 : .68)) * (.82 + Math.random() * .36)
+        });
+      } else {
+        const kind = i % 3;
+        const col = kind === 0 ? new T.Color(0xff3355) : (kind === 1 ? new T.Color(0x38bdf8) : new T.Color(0xbef264));
+        colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+        flow.data.push({
+          pts: null, kind, phase: Math.random(),
+          laneY: lerp(bmin.y + (bmax.y - bmin.y) * .25, bmax.y - (bmax.y - bmin.y) * .18, Math.random()),
+          laneZ: lerp(bmin.z * .55, bmax.z * .55, Math.random()),
+          spd: (kind === 2 ? 1.4 : .75) * (.8 + Math.random() * .4)
+        });
+      }
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(positions, 3));
     geo.setAttribute('color', new T.BufferAttribute(colors, 3));
     const mat = new T.PointsMaterial({
-      size: Math.max(bodySize * .018, .022),
+      size: Math.max(bodySize * .024, .028),
+      map: flowSpriteTex,
+      alphaTest: .02,
       vertexColors: true,
       transparent: true,
-      opacity: .92,
+      opacity: .95,
       blending: T.AdditiveBlending,
+      depthWrite: false,
       depthTest: false
     });
     const pts = new T.Points(geo, mat);
@@ -2363,19 +2523,29 @@
   function updateFlowParticles(t) {
     if (!flow.on || !flow.points) return;
     const pos = flow.points.geometry.attributes.position.array;
+    const vit = (window.__anatPro && window.__anatPro.getVitals) ? window.__anatPro.getVitals() : null;
+    const liveHr = vit ? vit.hr : ausc.bpm;
+    const bpmMul = clamp(liveHr / 84, .45, 2.4);
+    const surge = 1 + .55 * Math.pow(Math.max(0, Math.sin(t * (liveHr / 60) * Math.PI * 2)), 4);
     const bmin = bbox.min, bmax = bbox.max, spanX = (bmax.x - bmin.x) || 1, spanY = (bmax.y - bmin.y) || 1;
-    const bpmMul = clamp(ausc.bpm / 84, .5, 2.2);
     for (let i = 0; i < flow.data.length; i++) {
       const d = flow.data[i];
-      const u = (d.phase + t * .28 * d.spd * bpmMul) % 1;
-      // Arteriyel ve sinir akışı kraniyal/merkezden perifere, venöz akış periferden kalbe
+      const sp = d.spd * bpmMul * (d.kind === 0 ? (0.85 + 0.15 * surge) : 1);
+      const u = (d.phase + t * .28 * sp) % 1;
       const dirU = d.kind === 1 ? (1 - u) : u;
-      const x = lerp(bmin.x + spanX * .12, bmax.x - spanX * .12, dirU);
-      const arch = Math.sin(dirU * Math.PI) * spanY * (d.kind === 2 ? .18 : .08);
-      const pulse = Math.sin(t * 6 * bpmMul + dirU * 10) * spanY * .018;
-      pos[i * 3] = x;
-      pos[i * 3 + 1] = d.laneY + arch + pulse;
-      pos[i * 3 + 2] = d.laneZ * Math.sin(dirU * Math.PI * .9 + .15);
+      if (d.pts && d.pts.length >= 2) {
+        const f = dirU * (d.pts.length - 1);
+        const idx = Math.min(d.pts.length - 2, Math.floor(f));
+        const frac = f - idx;
+        const a = d.pts[idx], b = d.pts[idx + 1];
+        pos[i * 3] = a.x + (b.x - a.x) * frac;
+        pos[i * 3 + 1] = a.y + (b.y - a.y) * frac;
+        pos[i * 3 + 2] = a.z + (b.z - a.z) * frac;
+      } else {
+        const x = lerp(bmin.x + spanX * .12, bmax.x - spanX * .12, dirU);
+        const arch = Math.sin(dirU * Math.PI) * spanY * (d.kind === 2 ? .18 : .08);
+        pos[i * 3] = x; pos[i * 3 + 1] = d.laneY + arch; pos[i * 3 + 2] = d.laneZ * Math.sin(dirU * Math.PI * .9 + .15);
+      }
     }
     flow.points.geometry.attributes.position.needsUpdate = true;
   }
@@ -2586,10 +2756,8 @@
       right: V(0, .06, -1)
     };
     const v = map[dir] || map.left;
-    camera.position.copy(t).addScaledVector(v.clone().normalize(), d);
-    controls.target.copy(t);
-    controls.update();
-    flyGoal = null;
+    const dest = t.clone().addScaledVector(v.clone().normalize(), d);
+    animateCameraTo(dest, t, 460);
   }
 
   /* ---------- 🧊 Bölgesel Sinir Bloğu & Epidural Anestezi Yayılım Simülatörü ---------- */
@@ -3185,7 +3353,30 @@
       }
     });
   }
+  let hoverPart = null, hoverSaved = [];
+  function setHoverHL(p) {
+    if (p === hoverPart) return;
+    if (hoverSaved.length) {
+      hoverSaved.forEach(([m, mat]) => {
+        if (m.material && m.material !== mat && m.material.dispose) m.material.dispose();
+        m.material = mat;
+      });
+      hoverSaved = [];
+    }
+    hoverPart = null;
+    if (!p || p === st.sel || st.xray || st.theme === 'ct' || st.theme === 'thermal') return;
+    if (window.__anatPro && window.__anatPro.isSpotlightActive && window.__anatPro.isSpotlightActive()) return;
+    hoverPart = p;
+    p.traverse(m => {
+      if (!m.isMesh || !m.material || !m.material.clone) return;
+      hoverSaved.push([m, m.material]);
+      const cm = m.material.clone();
+      if (cm.emissive) { cm.emissive.setHex(0x14b8a6); cm.emissiveIntensity = Math.max(cm.emissiveIntensity || 0, .26); }
+      m.material = cm;
+    });
+  }
   function select(p) {
+    setHoverHL(null);
     if (st.sel) setHL(st.sel, false);
     st.sel = p;
     const pill = $('#tSelPill');
@@ -3247,12 +3438,18 @@
   }
 
   /* ---------- Kamera ---------- */
-  let flyGoal = null;
-  function flyTo(pt, obj) { const sz = obj ? new T.Box3().setFromObject(obj).getSize(V()).length() : bodySize * .2; flyGoal = { t: pt.clone(), d: clamp(sz * 2.4, bodySize * .12, bodySize * 1.2) }; }
-  function setView(v) {
+  let flyGoal = null, camAnim = null;
+  function animateCameraTo(targetPos, targetLook, dur = 450) {
+    flyGoal = null;
+    camAnim = { p0: camera.position.clone(), p1: targetPos.clone(), t0: controls.target.clone(), t1: targetLook.clone(), start: performance.now(), dur };
+  }
+  function flyTo(pt, obj) { camAnim = null; const sz = obj ? new T.Box3().setFromObject(obj).getSize(V()).length() : bodySize * .2; flyGoal = { t: pt.clone(), d: clamp(sz * 2.4, bodySize * .12, bodySize * 1.2) }; }
+  function setView(v, instant = false) {
     const cfg = curAnimal.cfg.view, t = V(cfg.t[0], cfg.t[1], cfg.t[2]), d = cfg.d * Math.max(1, .72 / camera.aspect);
     const dirs = { side: V(0, .08, 1), front: V(1, .08, 0), top: V(.001, 1, .001), free: V(.55, .3, .8) };
-    camera.position.copy(t).addScaledVector(dirs[v].clone().normalize(), d); controls.target.copy(t); controls.update(); flyGoal = null;
+    const dest = t.clone().addScaledVector(dirs[v].clone().normalize(), d);
+    if (instant) { camAnim = null; flyGoal = null; camera.position.copy(dest); controls.target.copy(t); controls.update(); }
+    else animateCameraTo(dest, t, 460);
   }
 
   /* ---------- Etkileşim ---------- */
@@ -3275,7 +3472,13 @@
     return skinHit[0] || null;
   }
   let down = null; const tip = $('#tip');
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; flyGoal = null; });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; flyGoal = null; camAnim = null; });
+  canvas.addEventListener('dblclick', e => {
+    if (draw.on || meas.on || sim.on || usg.on || surg.on || osteo.on || quiz.on) return;
+    const p = pick(e);
+    if (p) { select(p); flyTo(partCenter(p), p); }
+    else { select(null); setView('free'); }
+  });
   canvas.addEventListener('pointerup', e => {
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) {
       if (e.button === 2) { down = null; return; }
@@ -3307,6 +3510,7 @@
   canvas.addEventListener('pointermove', e => {
     const n = performance.now(); if (n - lastMove < 60 || down) return; lastMove = n;
     const p = pick(e);
+    setHoverHL(p);
     if (p) {
       const inf = p.userData.info, L = LAYERS[inf.layer] || ['', '', '#27d3c3'];
       tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px';
@@ -3332,7 +3536,7 @@
       }
     } else { tip.style.display = 'none'; canvas.style.cursor = 'default'; }
   });
-  canvas.addEventListener('pointerleave', () => tip.style.display = 'none');
+  canvas.addEventListener('pointerleave', () => { tip.style.display = 'none'; setHoverHL(null); });
 
   /* ---------- Arayüz kurulumu ---------- */
   $('#animals').innerHTML = ANIMALS.map((a, i) => `<button class="animal" data-id="${a.id}"><span class="em">${a.em}</span><span><b>${a.name}</b><i>${a.latin}</i></span><kbd>${i + 1}</kbd></button>`).join('');
@@ -3355,7 +3559,7 @@
   $('#cInv').onchange = e => { st.sect.inv = e.target.checked; applyClip(); };
   $$('#axis button').forEach(b => b.onclick = () => { st.sect.axis = b.dataset.axis; $$('#axis button').forEach(x => x.classList.toggle('on', x === b)); applyClip(); });
   $('#cAnim').onchange = e => st.anim = e.target.checked;
-  $('#cGrid').onchange = e => { ground.visible = grid.visible = e.target.checked && curAnimal.id !== 'fish'; grid2.visible = e.target.checked; };
+  $('#cGrid').onchange = e => { ground.visible = grid.visible = pedestalRing.visible = e.target.checked && curAnimal.id !== 'fish'; grid2.visible = e.target.checked; };
   $$('#toolbar [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
   $('#btnAuto').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
   if ($('#btnTour')) $('#btnTour').onclick = () => toggleTour();
@@ -3368,6 +3572,11 @@
   if ($('#btnBio')) $('#btnBio').onclick = () => toggleBio();
   if ($('#rBioSpd')) $('#rBioSpd').oninput = e => { bio.spd = +e.target.value; };
   if ($('#rBioAmp')) $('#rBioAmp').oninput = e => { bio.amp = +e.target.value; };
+  $$('#bioGaitSeg button').forEach(b => b.onclick = () => {
+    bio.mode = b.dataset.bg;
+    $$('#bioGaitSeg button').forEach(x => x.classList.toggle('on', x === b));
+    resetBioPose();
+  });
   if ($('#bioClose')) $('#bioClose').onclick = () => toggleBio(false);
 
   if ($('#btnPins')) $('#btnPins').onclick = e => { st.pins = !st.pins; e.currentTarget.classList.toggle('on', st.pins); rebuildPins(); };
@@ -3614,7 +3823,13 @@
     updateAuscAndPcg(t);
     updateFlowParticles(t);
     drawUsgFrame(t);
-    if (flyGoal) {
+    if (camAnim) {
+      const u = Math.min(1, (performance.now() - camAnim.start) / camAnim.dur);
+      const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+      controls.target.lerpVectors(camAnim.t0, camAnim.t1, e);
+      if (u >= 1) camAnim = null;
+    } else if (flyGoal) {
       const d = flyGoal.t.clone().sub(controls.target).multiplyScalar(.12); controls.target.add(d); camera.position.add(d);
       const dir = camera.position.clone().sub(controls.target), cur = dir.length(); dir.setLength(lerp(cur, flyGoal.d, .1)); camera.position.copy(controls.target).add(dir);
       if (d.length() < 1e-4 && Math.abs(cur - flyGoal.d) < 1e-3) flyGoal = null;
@@ -3699,7 +3914,7 @@
     flyTo, setAnatCompassView, rebuildPins, exitIsolation, exportSTL, closeOtherClickModes,
     setTheme, clearGroup, ausc, SCALE_CM, LAYERS, SPECIES_BPM,
     getCurAnimal: () => curAnimal, getBbox: () => bbox, getBodySize: () => bodySize,
-    getPlane: () => plane, toggleSim, toggleBlock, toggleUsg, toggleAusc, toggleFlow,
+    getPlane: () => plane, clearHover: () => setHoverHL(null), toggleSim, toggleBlock, toggleUsg, toggleAusc, toggleFlow,
     toggleOsteo, toggleSurg, toggleTour, toggleBio, toggleChartModal, toggleDentalModal,
     toggleReportModal, toggleMeas, toggleSplit, toggleDraw, startQuiz, stopQuiz
   };

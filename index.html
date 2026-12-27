@@ -382,11 +382,19 @@
 
       <!-- 3B Biyomekanik Hareket ve Çene Isırma Simülasyonu HUD -->
       <div id="bioBar" class="hudCard hide">
-        <span class="qBadge">🦴 BİYOMEKANİK</span>
-        <span id="bioModeTxt">Eklem & Çene Kinematiği</span>
-        <label class="bSlider">Hız <input type="range" id="rBioSpd" min="0.2" max="2.5" step="0.1" value="1.0"></label>
-        <label class="bSlider">Genlik <input type="range" id="rBioAmp" min="0.2" max="2.0" step="0.1" value="1.0"></label>
-        <button id="bioClose" title="Simülasyonu kapat">✕</button>
+        <div class="qTop">
+          <span class="qBadge">🦴 BİYOMEKANİK</span>
+          <div class="seg" id="bioGaitSeg">
+            <button data-bg="trot" class="on" title="Çapraz tırıs yürüyüşü (FL+HR / FR+HL)">🐾 Tırıs</button>
+            <button data-bg="gallop" title="Asimetrik dörtnal ve bel omurgası fleksiyonu">🐎 Dörtnal</button>
+            <button data-bg="bite" title="Temporomandibular eklem (TMJ) çiğneme ve kas kasılması">🦷 Çiğneme</button>
+            <button data-bg="resp" title="Kaburga kafesi ve diyafram solunum mekaniği">🫁 Solunum</button>
+          </div>
+          <span id="bioForceTxt" class="bioForce"></span>
+          <label class="bSlider">Hız <input type="range" id="rBioSpd" min="0.2" max="2.5" step="0.1" value="1.0"></label>
+          <label class="bSlider">Genlik <input type="range" id="rBioAmp" min="0.2" max="2.0" step="0.1" value="1.0"></label>
+          <button id="bioClose" title="Simülasyonu kapat">✕</button>
+        </div>
       </div>
     </div>
 

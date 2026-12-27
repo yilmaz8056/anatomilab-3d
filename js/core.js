@@ -141,31 +141,100 @@ function initMaterials() {
     }
   }, [1, 1]);
 
+  // Medikal Atlas Prosedürel Mikro-Rölyef Bump Haritaları (Gerçekçi Yüzey Derinliği)
+  const boneBump = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) {
+      const x = rnd() * w;
+      g.strokeStyle = rnd() > .5 ? 'rgba(210,210,210,0.22)' : 'rgba(50,50,50,0.22)';
+      g.lineWidth = .6 + rnd() * 1.4;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd() - .5) * 6, h); g.stroke();
+    }
+    for (let i = 0; i < 900; i++) {
+      const v = rnd() > .5 ? 200 : 60;
+      g.fillStyle = `rgba(${v},${v},${v},0.16)`;
+      g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5);
+    }
+  }, [2, 2]);
+  const muscleBump = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#787878'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      const x = rnd() * w;
+      g.strokeStyle = rnd() > .45 ? 'rgba(235,235,235,0.28)' : 'rgba(35,35,35,0.32)';
+      g.lineWidth = .8 + rnd() * 1.6;
+      g.beginPath(); g.moveTo(x, 0);
+      g.bezierCurveTo(x + (rnd() - .5) * 5, h * .33, x + (rnd() - .5) * 5, h * .66, x + (rnd() - .5) * 4, h);
+      g.stroke();
+    }
+  }, [3, 1]);
+  const lungBump = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#606060'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 200; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 14 + rnd() * 28;
+      const rg = g.createRadialGradient(x, y, 1, x, y, r);
+      rg.addColorStop(0, 'rgba(230,230,230,0.45)');
+      rg.addColorStop(.82, 'rgba(130,130,130,0.18)');
+      rg.addColorStop(1, 'rgba(30,30,30,0)');
+      g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }, [2, 2]);
+  const gutBump = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 14) {
+      const gr = g.createLinearGradient(0, y, 0, y + 14);
+      gr.addColorStop(0, 'rgba(40,40,40,0.32)');
+      gr.addColorStop(.5, 'rgba(225,225,225,0.32)');
+      gr.addColorStop(1, 'rgba(40,40,40,0.32)');
+      g.fillStyle = gr; g.fillRect(0, y, w, 14);
+    }
+  }, [4, 2]);
+  const brainBump = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, w, h);
+    g.lineCap = 'round';
+    for (let i = 0; i < 42; i++) {
+      const x0 = rnd() * w, y0 = rnd() * h;
+      g.strokeStyle = 'rgba(235,235,235,0.52)'; g.lineWidth = 10 + rnd() * 6;
+      g.beginPath(); g.moveTo(x0, y0);
+      g.bezierCurveTo(x0 + (rnd() - .5) * 90, y0 + (rnd() - .5) * 90, x0 + (rnd() - .5) * 110, y0 + (rnd() - .5) * 110, x0 + (rnd() - .5) * 130, y0 + (rnd() - .5) * 130);
+      g.stroke();
+    }
+  }, [2, 2]);
+  const organSmoothBump = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 120; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 10 + rnd() * 22;
+      const rg = g.createRadialGradient(x, y, 1, x, y, r);
+      rg.addColorStop(0, rnd() > .5 ? 'rgba(190,190,190,0.22)' : 'rgba(70,70,70,0.22)');
+      rg.addColorStop(1, 'rgba(128,128,128,0)');
+      g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }, [2, 2]);
+
   // Medikal Atlas Fiziksel Materyalleri (Gerçekçi Islak Seroza & Müze Fildişi Osteoloji)
   const phys = (o) => new T.MeshPhysicalMaterial(Object.assign({ side: T.DoubleSide }, o));
-  MAT.bone = phys({ color: 0xe8dcc2, map: boneTex, roughness: .56, metalness: .02, clearcoat: .08, clearcoatRoughness: .55 });
+  MAT.bone = phys({ color: 0xe8dcc2, map: boneTex, bumpMap: boneBump, bumpScale: .008, roughness: .48, metalness: .02, clearcoat: .14, clearcoatRoughness: .48 });
   MAT.cart = phys({ color: 0xaecad4, roughness: .32, metalness: .02, clearcoat: .52, clearcoatRoughness: .22 });
   MAT.disc = phys({ color: 0x8fa3b0, roughness: .42, metalness: .02, clearcoat: .30 });
   MAT.tooth = phys({ color: 0xf7f3e8, roughness: .16, metalness: .04, clearcoat: .88, clearcoatRoughness: .08 });
-  MAT.muscle = phys({ color: 0xffffff, map: fiber, roughness: .48, metalness: .02, clearcoat: .26, clearcoatRoughness: .38 });
+  MAT.muscle = phys({ color: 0xffffff, map: fiber, bumpMap: muscleBump, bumpScale: .015, roughness: .42, metalness: .02, clearcoat: .36, clearcoatRoughness: .32 });
   MAT.tendon = phys({ color: 0xe8dfd0, roughness: .34, clearcoat: .42, clearcoatRoughness: .26 });
   MAT.fat = phys({ color: 0xe6c86e, roughness: .48, clearcoat: .35, clearcoatRoughness: .28 });
-  MAT.lung = phys({ color: 0xffffff, map: lungTex, roughness: .46, clearcoat: .52, clearcoatRoughness: .24 });
-  MAT.liver = phys({ color: 0x5c1916, roughness: .22, metalness: .03, clearcoat: .85, clearcoatRoughness: .12 });
-  MAT.heart = phys({ color: 0x8e1b22, map: fiber, roughness: .30, metalness: .03, clearcoat: .74, clearcoatRoughness: .16 });
-  MAT.stomach = phys({ color: 0xc97b68, map: gutTex, roughness: .36, clearcoat: .62, clearcoatRoughness: .20 });
-  MAT.rumen = phys({ color: 0xa68367, map: gutTex, roughness: .48, clearcoat: .42, clearcoatRoughness: .28 });
-  MAT.gut = phys({ color: 0xffffff, map: gutTex, roughness: .38, clearcoat: .58, clearcoatRoughness: .22 });
-  MAT.gut2 = phys({ color: 0xb07562, map: gutTex, roughness: .44, clearcoat: .48, clearcoatRoughness: .26 });
-  MAT.kidney = phys({ color: 0x6b2019, roughness: .24, clearcoat: .78, clearcoatRoughness: .15 });
-  MAT.spleen = phys({ color: 0x521d3a, roughness: .32, clearcoat: .66, clearcoatRoughness: .18 });
+  MAT.lung = phys({ color: 0xffffff, map: lungTex, bumpMap: lungBump, bumpScale: .012, roughness: .42, clearcoat: .58, clearcoatRoughness: .22 });
+  MAT.liver = phys({ color: 0x5c1916, bumpMap: organSmoothBump, bumpScale: .004, roughness: .22, metalness: .03, clearcoat: .85, clearcoatRoughness: .12 });
+  MAT.heart = phys({ color: 0x8e1b22, map: fiber, bumpMap: muscleBump, bumpScale: .010, roughness: .28, metalness: .03, clearcoat: .80, clearcoatRoughness: .14 });
+  MAT.stomach = phys({ color: 0xc97b68, map: gutTex, bumpMap: gutBump, bumpScale: .010, roughness: .36, clearcoat: .62, clearcoatRoughness: .20 });
+  MAT.rumen = phys({ color: 0xa68367, map: gutTex, bumpMap: gutBump, bumpScale: .011, roughness: .48, clearcoat: .42, clearcoatRoughness: .28 });
+  MAT.gut = phys({ color: 0xffffff, map: gutTex, bumpMap: gutBump, bumpScale: .010, roughness: .38, clearcoat: .58, clearcoatRoughness: .22 });
+  MAT.gut2 = phys({ color: 0xb07562, map: gutTex, bumpMap: gutBump, bumpScale: .010, roughness: .44, clearcoat: .48, clearcoatRoughness: .26 });
+  MAT.kidney = phys({ color: 0x6b2019, bumpMap: organSmoothBump, bumpScale: .004, roughness: .24, clearcoat: .78, clearcoatRoughness: .15 });
+  MAT.spleen = phys({ color: 0x521d3a, bumpMap: organSmoothBump, bumpScale: .004, roughness: .32, clearcoat: .66, clearcoatRoughness: .18 });
   MAT.pancreas = phys({ color: 0xe3b18a, roughness: .46, clearcoat: .44, clearcoatRoughness: .26 });
   MAT.trachea = phys({ map: ringTex, color: 0xffffff, roughness: .34, clearcoat: .42 });
   MAT.pink = phys({ color: 0xd48585, roughness: .38, clearcoat: .50 });
   MAT.artery = phys({ color: 0xc81c22, roughness: .26, metalness: .04, clearcoat: .70, clearcoatRoughness: .15 });
   MAT.vein = phys({ color: 0x204eb8, roughness: .28, metalness: .04, clearcoat: .66, clearcoatRoughness: .17 });
   MAT.nerve = phys({ color: 0xf5c828, roughness: .32, emissive: 0x302200, emissiveIntensity: .32, clearcoat: .38 });
-  MAT.brain = phys({ color: 0xd99da8, roughness: .42, clearcoat: .55, clearcoatRoughness: .22 });
+  MAT.brain = phys({ color: 0xd99da8, bumpMap: brainBump, bumpScale: .016, roughness: .36, clearcoat: .62, clearcoatRoughness: .20 });
   MAT.eyeW = phys({ color: 0xf2f0eb, roughness: .10, clearcoat: .95, clearcoatRoughness: .05 });
   MAT.dark = phys({ color: 0x16161a, roughness: .35, clearcoat: .30 });
   MAT.cavity = phys({ color: 0x2a241d, roughness: .82, metalness: .0 });
