@@ -251,7 +251,7 @@ function initMaterials() {
   MAT.hl = new T.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00a5c0, emissiveIntensity: .85, roughness: .3, side: T.DoubleSide });
   MAT.makeSkin = (hex, map) => phys({
     color: hex, map: map || null, roughness: .58, metalness: .02,
-    clearcoat: .16, clearcoatRoughness: .45,
+    clearcoat: .16, clearcoatRoughness: .45, envMapIntensity: 1.05,
     transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false
   });
 }

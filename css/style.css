@@ -55,8 +55,14 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 #title i{display:block;color:var(--acc);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .selPill{background:rgba(39,211,195,.18);border:1px solid var(--acc);color:var(--acc);font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .selPill.hide{display:none}
+.vmBar{display:flex;gap:3px;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.07)}
+.vmBar.hide{display:none!important}
+.vmBar button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:2.5px 5px;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;line-height:1.2}
+.vmBar button:hover{color:#fff;border-color:#4b628c;background:var(--panel3)}
+.vmBar button.on{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:700;box-shadow:0 0 8px rgba(39,211,195,.32)}
 
-#toolbar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;align-items:center;background:rgba(13,19,30,.85);backdrop-filter:blur(10px);padding:3px 6px;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toolbar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;align-items:center;background:rgba(13,19,30,.85);backdrop-filter:blur(10px);padding:3px 6px;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.4);scrollbar-width:none}
+#toolbar::-webkit-scrollbar{display:none}
 .tbGroup{display:inline-flex;align-items:center;gap:2.5px}
 #toolbar button{padding:3px 7px;font-size:11px;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 #toolbar .sep{width:1px;height:18px;background:var(--line);margin:0 2px}
@@ -468,6 +474,10 @@ body.atlas-light{
 body.atlas-light #stage{background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#dfe7f4 78%)}
 body.atlas-light #title{background:rgba(255,255,255,.92);border-color:#cbd5e1}
 body.atlas-light #title b{color:#0f172a}
+body.atlas-light .vmBar{border-top-color:#e2e8f0}
+body.atlas-light .vmBar button{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+body.atlas-light .vmBar button:hover{color:#0f172a;background:#e2e8f0}
+body.atlas-light .vmBar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 body.atlas-light #infoBody p,body.atlas-light #infoBody ul,body.atlas-light .chk,body.atlas-light #results button{color:#2c3a52}
 body.atlas-light #toolbar,body.atlas-light #moduleDock,body.atlas-light .hudCard,body.atlas-light #isoBar,body.atlas-light #scaleBarHud,body.atlas-light #anatCompass{background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(15,25,45,.12);border-color:#cbd5e1}
 body.atlas-light #qPrompt{color:#1e293b} body.atlas-light #qPrompt b{color:#0f172a}
@@ -493,9 +503,12 @@ body.atlas-light .repBox,body.atlas-light .repSnap{background:#fff;border-color:
 
 /* ===================== MOBİL & TABLET DUYARLILIK ===================== */
 @media(max-width:1380px){
-  #app{grid-template-columns:244px 1fr 294px}
-  #title{min-width:148px;max-width:210px;padding:4px 9px}
-  #toolbar{padding:3px 5px;gap:2.5px;max-width:calc(100% - 160px)}
+  #app{grid-template-columns:256px 1fr 290px}
+  #title{min-width:168px;max-width:248px;padding:4px 9px}
+  .scanBtn{padding:5px 4px;gap:3px}
+  .scanBtn .em{font-size:15px;width:16px}
+  .scanBtn b{font-size:9.1px;letter-spacing:-0.02em}
+  #toolbar{padding:3px 5px;gap:2.5px;max-width:calc(100% - 178px)}
   #toolbar button{padding:2.5px 5.5px;font-size:10.5px;height:24px}
   #moduleDock button{padding:3px 2px;min-width:28px}
   #moduleDock button i{font-size:12px}
@@ -520,7 +533,10 @@ body.atlas-light .repBox,body.atlas-light .repSnap{background:#fff;border-color:
   #stageTop{flex-direction:column;align-items:stretch;gap:5px}
   #title{max-width:100%;padding:4px 10px}
   #title b{font-size:15.5px}
-  #toolbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:4px 6px;max-width:100%}
+  #toolbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:4px 6px;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #toolbar::-webkit-scrollbar{display:none}
+  .vmBar{margin-top:4px;padding-top:3px}
+  .vmBar button{font-size:9.8px;padding:3px 4px}
   #viewCubeWrap{display:none!important}
   #hudStack{left:8px;right:8px;top:var(--hud-top,92px);max-height:calc(100dvh - 215px)}
   #monCard{left:8px;right:8px;width:auto;bottom:118px;padding:5px 7px}

@@ -1,7 +1,7 @@
 /* ==========================================================================
    sw.js – AnatomiLab 3D Offline-First PWA Service Worker
    ========================================================================== */
-const CACHE_NAME = 'anatomilab-3d-v4';
+const CACHE_NAME = 'anatomilab-3d-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

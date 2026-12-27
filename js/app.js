@@ -139,7 +139,7 @@
     }
   ];
 
-  const st = { exp: 0, skinOp: .16, anim: true, wire: false, xray: false, theme: 'studio', pins: false, clinic: false, iso: false, sel: null, layers: { skin: false, muscle: false, bone: true, organ: true, vessel: true, nerve: true }, sect: { on: false, axis: 'z', pos: 0, inv: false } };
+  const st = { exp: 0, skinOp: 1.0, viewMode: 'photo', anim: true, wire: false, xray: false, theme: 'studio', pins: false, clinic: false, iso: false, sel: null, layers: { skin: true, muscle: false, bone: true, organ: true, vessel: true, nerve: true }, sect: { on: false, axis: 'z', pos: 0, inv: false } };
   const quiz = { on: false, mode: 'std', target: null, ok: 0, tot: 0, timer: null };
   const meas = { on: false, mode: 'dist', pts: [], items: [], tempSpheres: [] };
   const split = { on: false, rightId: 'scan_cat', root2: null, bbox2: new T.Box3(), size2: 1 };
@@ -432,7 +432,7 @@
       { pos: [.22, .18, .66], cat: '🦷 Dental / Kraniometrik', title: 'Mandibula ve Foramen Mentale', latin: 'Mandibula et foramen mentale', desc: 'Alt çene sinirinin (n. alveolaris inferior) rostral çıkış noktası ve güçlü alt çene gövdesi.', proc: 'Temporomandibular eklem (TMJ) yalnızca menteşe hareketi yaparak karnasiyal dişlerin makas gibi kesmesini sağlar.' }
     ],
     scan_cetacean: [
-      { pos: [.52, .72, .50], cat: '🦷 Dental / Kraniometrik', title: 'Dorsal Kemik Burun Açıklığı (Blowhole) & Asimetrik Nazal Geçit', latin: 'Apertura nasi ossea dorsalis', desc: 'Dişli balinalarda (Odontoceti) burun delikleri kafatasının tepe noktasına göç etmiş olup sağ-sol nazal kemikler ekolokasyon ses üretimi (fonik dudaklar) için belirgin şekilde asimetriktir.', proc: 'K्रaniometrik incelemede sol nazal geçit solunum, sağ geçit ise ultrasonik klik üretimi ile ilişkilendirilir.' },
+      { pos: [.52, .72, .50], cat: '🦷 Dental / Kraniometrik', title: 'Dorsal Kemik Burun Açıklığı (Blowhole) & Asimetrik Nazal Geçit', latin: 'Apertura nasi ossea dorsalis', desc: 'Dişli balinalarda (Odontoceti) burun delikleri kafatasının tepe noktasına göç etmiş olup sağ-sol nazal kemikler ekolokasyon ses üretimi (fonik dudaklar) için belirgin şekilde asimetriktir.', proc: 'Kraniometrik incelemede sol nazal geçit solunum, sağ geçit ise ultrasonik klik üretimi ile ilişkilendirilir.' },
       { pos: [.35, .52, .50], cat: '🦷 Dental / Kraniometrik', title: 'Premaxiller-Maxiller Melon (Ekolokasyon) Çukuru', latin: 'Fossa supracranialis (Melon yatağı)', desc: 'Rostrumun dorsal yüzündeki içbükey kemik çanak, canlı hayvanda akustik lens görevi gören yağ dokusunu (melon) barındırır.', proc: 'Alt çenenin kaudal iç duvarındaki ince akustik pencere ("pan bone") dönen ses dalgalarını timpanik bullaya iletir.' }
     ],
     scan_tortoise: [
@@ -461,7 +461,7 @@
     renderSceneFrame();
     if (window.__anatPro && window.__anatPro.showToast) window.__anatPro.showToast('✓ 3B grafik motoru yeniden bağlandı');
   });
-  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.96;
+  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.localClippingEnabled = true;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(36, 1, .02, 100);
@@ -490,10 +490,10 @@
     } catch (e) {}
   })();
 
-  scene.add(new T.HemisphereLight(0xdce7ff, 0x241c16, .48));
-  const key = new T.DirectionalLight(0xfff8ee, 1.22); key.position.set(3, 5, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key);
-  const rim = new T.DirectionalLight(0x7cc0ff, .55); rim.position.set(-4, 2.5, -3.5); scene.add(rim);
-  const fill = new T.DirectionalLight(0xffddb8, .36); fill.position.set(-3, 1, 4); scene.add(fill);
+  scene.add(new T.HemisphereLight(0xdce7ff, 0x2c241d, .62));
+  const key = new T.DirectionalLight(0xfff8ee, 1.28); key.position.set(3, 5, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key);
+  const rim = new T.DirectionalLight(0x7cc0ff, .62); rim.position.set(-4, 2.5, -3.5); scene.add(rim);
+  const fill = new T.DirectionalLight(0xffddb8, .46); fill.position.set(-3, 1, 4); scene.add(fill);
   const ground = new T.Mesh(new T.CircleGeometry(6, 64), new T.ShadowMaterial({ opacity: .38 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const grid = new T.GridHelper(12, 48, 0x2f4160, 0x1a2436); grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
   // Kalibre Edilmiş Medikal Döner Platform Halkası (Turntable Pedestal Ring)
@@ -519,10 +519,10 @@
   const scene2 = new T.Scene();
   if (scene.environment) scene2.environment = scene.environment;
   const camera2 = new T.PerspectiveCamera(36, 1, .02, 100);
-  scene2.add(new T.HemisphereLight(0xdce7ff, 0x241c16, .48));
-  const key2 = new T.DirectionalLight(0xfff8ee, 1.22); key2.position.set(3, 5, 4); scene2.add(key2);
-  const rim2 = new T.DirectionalLight(0x7cc0ff, .55); rim2.position.set(-4, 2.5, -3.5); scene2.add(rim2);
-  const fill2 = new T.DirectionalLight(0xffddb8, .36); fill2.position.set(-3, 1, 4); scene2.add(fill2);
+  scene2.add(new T.HemisphereLight(0xdce7ff, 0x2c241d, .62));
+  const key2 = new T.DirectionalLight(0xfff8ee, 1.28); key2.position.set(3, 5, 4); scene2.add(key2);
+  const rim2 = new T.DirectionalLight(0x7cc0ff, .62); rim2.position.set(-4, 2.5, -3.5); scene2.add(rim2);
+  const fill2 = new T.DirectionalLight(0xffddb8, .46); fill2.position.set(-3, 1, 4); scene2.add(fill2);
   const grid2 = new T.GridHelper(12, 48, 0x2f4160, 0x1a2436); grid2.material.transparent = true; grid2.material.opacity = .55; scene2.add(grid2);
 
   // 3B Ölçüm, Klinik, Sanal Enjeksiyon, Ortopedik Osteosentez, Akış, Sinir Bloğu, USG, Cerrahi ve Ontogenetik grupları
@@ -680,6 +680,8 @@
     baseMat.side = T.DoubleSide;
     if (!baseMat.map) { baseMat.color.setHex(0xe3d4b6); baseMat.roughness = .68; baseMat.metalness = .04; }
     if (baseMat.aoMap) baseMat.aoMapIntensity = .82;
+    baseMat.envMapIntensity = 1.15;
+    if (baseMat.normalMap && baseMat.normalScale) baseMat.normalScale.set(1.15, 1.15);
 
     const gb = geo.boundingBox, gmin = gb.min, gspan = gb.getSize(V());
     const pos = geo.attributes.position, idx = geo.index ? geo.index.array : null;
@@ -715,13 +717,197 @@
     Anat.meta = { ground: 0 };
   }
 
+  /* ---------- Fotogerçekçi 3B Dış Görünüm Modelleri (CC0 PBR .glb) ---------- */
+  const EXT_MODELS = {
+    dog: {
+      ry: Math.PI / 2, scale: 0.72, ox: 0.08, oy: 0.0, oz: 0,
+      zones: [
+        { name: 'Baş, Kulaklar ve Burun Aynası', latin: 'Regio capitis et auricularis', desc: 'Alman Çoban Köpeği (Canis lupus familiaris) mezosefalik baş profili, dik kulak kepçeleri ve nemli koyu burun aynası (rhinarium).', fn: (x, y) => x > 0.68 && y > 0.34 },
+        { name: 'Boyun, Göğüs ve Yaka Kürkü', latin: 'Regio colli et pectoris', desc: 'Yoğun koruyucu kıl örtüsüyle kaplı boyun ve pektoral bölge.', fn: (x, y) => x > 0.56 && y > 0.24 },
+        { name: 'Kuyruk (Cauda)', latin: 'Regio caudalis', desc: 'Denge ve iletişim görevli tüylü kuyruk bölgesi.', fn: x => x < 0.22 },
+        { name: 'Ön Ekstremiteler ve Patiler', latin: 'Membri thoracici', desc: 'Dijitigrad ön bacaklar, dirsek/bilek eklemleri ve tırnaklı patiler.', fn: (x, y) => y <= 0.36 && x >= 0.45 },
+        { name: 'Arka Ekstremiteler ve Patiler', latin: 'Membri pelvini', desc: 'Kaslı uyluk, topuk (tarsus) ve arka dijital yastıklar.', fn: (x, y) => y <= 0.36 && x < 0.45 },
+        { name: 'Gövde, Sırt ve Karın Kürkü', latin: 'Regio dorsi, thoracis et abdominis', desc: 'Koyu dorsal sırt örtüsü ve altın-ten yan kürk geçişine sahip dış vücut örtüsü.', fn: () => true }
+      ]
+    },
+    cat: {
+      ry: Math.PI / 2, scale: 0.42, ox: -0.02, oy: 0.0, oz: 0,
+      zones: [
+        { name: 'Baş, Feline Kulaklar ve Bıyık Yastığı', latin: 'Regio capitis et vibrissae', desc: 'Bengal tekir kedi (Felis catus) kısa yüzlü baş yapısı, yeşil irisli gözler, pembe burun derisi ve dik üçgen kulaklar.', fn: (x, y) => x > 0.68 && y > 0.34 },
+        { name: 'Boyun ve Göğüs Kürkü', latin: 'Regio colli et pectoris', desc: 'Çizgili kolye desenli esnek boyun ve göğüs bölgesi.', fn: (x, y) => x > 0.56 && y > 0.26 },
+        { name: 'Kuyruk (Cauda)', latin: 'Regio caudalis', desc: 'Atlama ve koşma dengesini sağlayan halkalı esnek kuyruk.', fn: x => x < 0.22 },
+        { name: 'Ön Bacaklar ve Patiler', latin: 'Membri thoracici', desc: 'Çekilebilir pençe mekanizmalı ön ekstremiteler.', fn: (x, y) => y <= 0.38 && x >= 0.45 },
+        { name: 'Arka Bacaklar ve Patiler', latin: 'Membri pelvini', desc: 'Yüksek sıçrama gücü üreten güçlü arka ekstremiteler.', fn: (x, y) => y <= 0.38 && x < 0.45 },
+        { name: 'Gövde ve Rozet Desenli Kürk', latin: 'Integumentum commune', desc: 'Karakteristik rozet benekli ipeksi kedi postu.', fn: () => true }
+      ]
+    },
+    horse: {
+      ry: Math.PI / 2, scale: 1.38, ox: 0.06, oy: 0.0, oz: 0,
+      zones: [
+        { name: 'Baş, Burun Delikleri ve Kulaklar', latin: 'Regio capitis equina', desc: 'Doru at (Equus ferus caballus) uzun profilli baş, belirgin burun delikleri ve hareketli kulaklar.', fn: (x, y) => x > 0.72 && y > 0.42 },
+        { name: 'Boyun ve Koyu Yele (Juba)', latin: 'Regio colli et juba', desc: 'Kaslı boyun hattı ve dökülen koyu renkli yele kılları.', fn: (x, y) => x > 0.56 && y > 0.36 },
+        { name: 'Kuyruk Kılları (Cirrus caudae)', latin: 'Regio caudalis', desc: 'Kökünden aşağı dökülen koyu uzun kuyruk kılları.', fn: x => x < 0.16 },
+        { name: 'Ön Bacaklar ve Toynaklar', latin: 'Membri thoracici et ungula', desc: 'Koyu alt bacak ("points") ve tek tırnaklı (unguligrad) toynak kapsülleri.', fn: (x, y) => y <= 0.42 && x >= 0.45 },
+        { name: 'Arka Bacaklar ve Toynaklar', latin: 'Membri pelvini et ungula', desc: 'Güçlü sağrı, incik kemiği ve arka toynak kapsülleri.', fn: (x, y) => y <= 0.42 && x < 0.45 },
+        { name: 'Gövde, Cidago ve Doru Post', latin: 'Regio dorsi et abdominis', desc: 'Parlak mahun-doru tüy örtüsü, cidago ve karın bölgesi.', fn: () => true }
+      ]
+    },
+    cow: {
+      ry: Math.PI / 2, scale: 1.38, ox: 0.06, oy: 0.0, oz: 0,
+      zones: [
+        { name: 'Baş, Boynuzlar ve Pembe Merme', latin: 'Regio capitis et planum nasolabiale', desc: 'Holstein süt ineği (Bos taurus) karakteristik siyah-beyaz baş maskesi, keratin boynuzlar ve nemli pembe merme.', fn: (x, y) => x > 0.72 && y > 0.40 },
+        { name: 'Boyun ve Gerdan (Plica colli)', latin: 'Regio colli et palear', desc: 'Belirgin gerdan kıvrımlı güçlü boyun ve omuz geçişi.', fn: (x, y) => x > 0.58 && y > 0.34 },
+        { name: 'Kuyruk ve Püskül', latin: 'Regio caudalis', desc: 'Sinek kovmada görevli uzun püsküllü sığır kuyruğu.', fn: x => x < 0.14 },
+        { name: 'Ön Bacaklar ve Çift Toynaklar', latin: 'Membri thoracici et ungulae', desc: 'Artiodactyla (çift toynaklı) ön bacak ve tırnak kapsülleri.', fn: (x, y) => y <= 0.38 && x >= 0.45 },
+        { name: 'Arka Bacaklar ve Meme Bölgesi', latin: 'Membri pelvini et uber', desc: 'Sütçü tipte gelişmiş meme (uber) komşuluğundaki arka ekstremiteler.', fn: (x, y) => y <= 0.38 && x < 0.45 },
+        { name: 'Gövde ve Holstein Siyah-Beyaz Post', latin: 'Integumentum commune', desc: 'İkonik yüksek kontrastlı siyah-beyaz Holstein-Friesian deri örtüsü.', fn: () => true }
+      ]
+    },
+    eagle: {
+      ry: Math.PI / 2, scale: 0.78, ox: 0.05, oy: 0.58, oz: 0,
+      zones: [
+        { name: 'Baş, Gözler ve Kancalı Sarı Gaga', latin: 'Caput et rhamphotheca', desc: 'Yırtıcı kuş baş tüyleri, keskin görme sağlayan iri gözler ve eti parçalayan kancalı keratin gaga.', fn: (x, y) => x > 0.70 && y > 0.52 },
+        { name: 'Sol Kanat ve Uçuş Tüyleri', latin: 'Ala sinistra (Remiges)', desc: 'Birincil ve ikincil uçuş tüyleri ile geniş süzülme yüzeyi sağlayan sol kanat.', fn: (x, y, z) => z > 0.62 },
+        { name: 'Sağ Kanat ve Uçuş Tüyleri', latin: 'Ala destra (Remiges)', desc: 'Aerodinamik kaldırma kuvveti üreten sağ kanat tüy yapısı.', fn: (x, y, z) => z < 0.38 },
+        { name: 'Kuyruk Tüyleri (Rektriksler)', latin: 'Rectrices', desc: 'Uçuşta fren ve dümen görevi gören yelpaze kuyruk tüyleri.', fn: x => x < 0.25 },
+        { name: 'Ayaklar ve Kıvrık Pençeler', latin: 'Pedes et ungulae', desc: 'Pullu sarı tarsus ve avı kilitleyen güçlü siyah pençeler (talon).', fn: (x, y) => y < 0.28 },
+        { name: 'Gövde ve Göğüs Tüyleri', latin: 'Pennae contourae', desc: 'Isı yalıtımı ve su geçirmezlik sağlayan koyu kahverengi kontür tüyler.', fn: () => true }
+      ]
+    },
+    fish: {
+      ry: Math.PI / 2, scale: 0.57, ox: 0.05, oy: 0.30, oz: 0,
+      zones: [
+        { name: 'Baş, Göz ve Operkulum', latin: 'Caput et operculum', desc: 'Gökkuşağı alabalığı (Oncorhynchus mykiss) hidrodinamik baş, ağız ve solungaç kapağı.', fn: x => x > 0.70 },
+        { name: 'Kuyruk Yüzgeci (Çatallı)', latin: 'Pinna caudalis', desc: 'İleri itiş gücünün ana kaynağı olan esnek çatallı kuyruk yüzgeci.', fn: x => x < 0.22 },
+        { name: 'Dorsal Sırt ve Benekli Örtü', latin: 'Regio dorsalis et squamae', desc: 'Koyu zeytin-yeşil benekli sırt ve sırt/yağ yüzgeçleri.', fn: (x, y) => y > 0.56 },
+        { name: 'Karın, Anal ve Ventral Yüzgeçler', latin: 'Regio ventralis', desc: 'Sedefli gümüşi karın örtüsü ve dengeleyici karın/anal yüzgeçler.', fn: (x, y) => y < 0.34 },
+        { name: 'Yanal Gökkuşağı Şeridi ve Pullar', latin: 'Linea lateralis et squamae', desc: 'İridisanslı pembe-magenta yan şerit ve sikloid pul tabakası.', fn: () => true }
+      ]
+    }
+  };
+  const extCache = {}, extBufCache = {};
+  let loadSeq = 0;
+
+  function loadExtModel(id, onOk, onSkip) {
+    if (!EXT_MODELS[id] || location.protocol === 'file:') { onSkip(); return; }
+    if (extCache[id]) { onOk(extCache[id]); return; }
+    const finishBuf = buf => {
+      gltfLoader.parse(buf, '', gltf => {
+        extCache[id] = gltf;
+        onOk(gltf);
+      }, () => onSkip());
+    };
+    if (extBufCache[id]) { finishBuf(extBufCache[id].slice(0)); return; }
+    const lbl = $('#loading span');
+    fetch('models/ext_' + id + '.glb').then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = +(res.headers.get('content-length') || 0);
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader(), chunks = []; let got = 0;
+        const pump = () => reader.read().then(({ done, value }) => {
+          if (done) {
+            const out = new Uint8Array(got); let off = 0;
+            for (let i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+            return out.buffer;
+          }
+          chunks.push(value); got += value.length;
+          if (lbl) lbl.textContent = total > 0
+            ? 'Fotogerçekçi 3B model yükleniyor… %' + Math.min(100, Math.round((got / total) * 100))
+            : 'Fotogerçekçi 3B model yükleniyor… ' + Math.round(got / 1024) + ' KB';
+          return pump();
+        });
+        return pump();
+      }
+      return res.arrayBuffer();
+    }).then(buf => {
+      extBufCache[id] = buf;
+      finishBuf(buf.slice(0));
+    }).catch(() => onSkip());
+  }
+
+  function mountPhotoExterior(gltf, a) {
+    const cfg = EXT_MODELS[a.id]; if (!cfg || !gltf || !gltf.scene) return false;
+    let srcMesh = null;
+    gltf.scene.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
+    if (!srcMesh || !srcMesh.geometry) return false;
+
+    const holder = new T.Group();
+    if (cfg.ry) holder.rotation.y = cfg.ry;
+    holder.add(srcMesh.clone());
+    holder.updateMatrixWorld(true);
+    const rawBox = new T.Box3().setFromObject(holder);
+    const rawCtr = rawBox.getCenter(V());
+    const sc = cfg.scale || 1;
+    const isGround = a.id !== 'fish' && a.id !== 'eagle';
+    const ty = isGround ? (-rawBox.min.y * sc + (cfg.oy || 0)) : (-rawCtr.y * sc + (cfg.oy || 0));
+    const normMat = new T.Matrix4()
+      .makeTranslation(cfg.ox || 0, ty, cfg.oz || 0)
+      .multiply(new T.Matrix4().makeScale(sc, sc, sc))
+      .multiply(new T.Matrix4().makeTranslation(-rawCtr.x, 0, -rawCtr.z));
+    if (cfg.ry) normMat.multiply(new T.Matrix4().makeRotationY(cfg.ry));
+
+    const geo = srcMesh.geometry.clone();
+    geo.applyMatrix4(normMat);
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    geo.computeBoundingBox();
+
+    const baseMat = (Array.isArray(srcMesh.material) ? srcMesh.material[0] : srcMesh.material).clone();
+    baseMat.envMapIntensity = 1.12;
+    if (baseMat.normalMap && baseMat.normalScale) baseMat.normalScale.set(1.15, 1.15);
+    baseMat.userData.isPhotoMat = true;
+
+    // Prosedürel kaba deri parçalarını temizle ve yerine fotogerçekçi PBR dış kabuğu yerleştir
+    const oldSkinParts = Anat.parts.filter(p => p.userData.info && p.userData.info.layer === 'skin');
+    oldSkinParts.forEach(p => {
+      if (p.parent) p.parent.remove(p);
+      p.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    });
+    Anat.parts = Anat.parts.filter(p => !(p.userData.info && p.userData.info.layer === 'skin'));
+    Anat.skinMats = [];
+
+    const gb = geo.boundingBox, gmin = gb.min, gspan = gb.getSize(V());
+    const pos = geo.attributes.position, idx = geo.index ? geo.index.array : null;
+    const zones = cfg.zones || [{ name: a.name, latin: a.latin, desc: 'Fotogerçekçi 3B dış görünüm.', fn: () => true }];
+    const buckets = zones.map(() => []);
+    const zBoxes = zones.map(() => new T.Box3());
+    const p0 = V(), p1 = V(), p2 = V();
+    const triCount = idx ? (idx.length / 3) : (pos.count / 3);
+    for (let t = 0; t < triCount; t++) {
+      const i0 = idx ? idx[t * 3] : t * 3, i1 = idx ? idx[t * 3 + 1] : t * 3 + 1, i2 = idx ? idx[t * 3 + 2] : t * 3 + 2;
+      p0.fromBufferAttribute(pos, i0); p1.fromBufferAttribute(pos, i1); p2.fromBufferAttribute(pos, i2);
+      const nx = ((p0.x + p1.x + p2.x) / 3 - gmin.x) / (gspan.x || 1);
+      const ny = ((p0.y + p1.y + p2.y) / 3 - gmin.y) / (gspan.y || 1);
+      const nz = ((p0.z + p1.z + p2.z) / 3 - gmin.z) / (gspan.z || 1);
+      let zi = zones.length - 1;
+      for (let k = 0; k < zones.length; k++) { if (zones[k].fn(nx, ny, nz)) { zi = k; break; } }
+      buckets[zi].push(i0, i1, i2);
+      zBoxes[zi].expandByPoint(p0).expandByPoint(p1).expandByPoint(p2);
+    }
+
+    zones.forEach((z, zi) => {
+      if (!buckets[zi].length) return;
+      const subGeo = new T.BufferGeometry();
+      Object.keys(geo.attributes).forEach(k => subGeo.setAttribute(k, geo.attributes[k]));
+      subGeo.setIndex(buckets[zi]);
+      subGeo.boundingBox = zBoxes[zi];
+      subGeo.boundingSphere = zBoxes[zi].getBoundingSphere(new T.Sphere());
+      const zm = baseMat.clone();
+      zm.userData.isPhotoMat = true;
+      Anat.skinMats.push(zm);
+      const m = new T.Mesh(subGeo, zm);
+      m.userData.isPhotoSkin = true;
+      reg(m, 'skin', z.name, z.latin, z.desc);
+    });
+    return true;
+  }
+
   /* ---------- Hayvan / Tarama yükleme ---------- */
   const bbox = new T.Box3(); let bodySize = 1, curAnimal = null;
   const layerOf = o => { while (o) { if (o.userData && o.userData.info) return o.userData.info.layer; o = o.parent; } return 'skin'; };
   const findItem = id => ANIMALS.find(x => x.id === id) || SCANS.find(x => x.id === id);
 
   function finalizeLoad(a, root, t0) {
-    root.traverse(o => { if (o.isMesh) { const l = layerOf(o); o.castShadow = l !== 'skin' && l !== 'vessel' && l !== 'nerve'; o.receiveShadow = o.userData.isScan || false; } });
+    root.traverse(o => { if (o.isMesh) { const l = layerOf(o); o.castShadow = l !== 'vessel' && l !== 'nerve'; o.receiveShadow = o.userData.isScan || o.userData.isPhotoSkin || false; } });
     scene.add(root);
     bbox.setFromObject(root); bodySize = bbox.getSize(V()).length() || 1;
     const ctr = bbox.getCenter(V());
@@ -733,8 +919,18 @@
     });
     assignBioRoles(a);
     Anat.anim.forEach(an => { an.base = an.obj.scale.clone(); });
-    if (a.isScan) st.layers.bone = true;
-    const sop = a.cfg.skinOpacity ?? .16; st.skinOp = sop; $('#rSkin').value = sop;
+    if ($('#viewModeBar')) $('#viewModeBar').classList.toggle('hide', !!a.isScan);
+    if (a.isScan) {
+      st.layers.bone = true;
+      st.skinOp = a.cfg.skinOpacity ?? .32;
+    } else {
+      const vm = st.viewMode || 'photo';
+      if (vm === 'photo') { st.layers.skin = true; st.skinOp = 1.0; }
+      else if (vm === 'glass') { st.layers.skin = true; st.skinOp = 0.28; }
+      else { st.layers.skin = false; st.skinOp = 0.22; }
+    }
+    $('#rSkin').value = st.skinOp;
+    syncViewModeUI();
     const gy = Anat.meta.ground ?? 0; ground.position.y = gy; grid.position.y = gy;
     pedestalRing.position.set(ctr.x, gy + .002, ctr.z);
     const prRad = Math.max(bbox.getSize(V()).x, bbox.getSize(V()).z) * .62 || 1.2;
@@ -776,10 +972,12 @@
 
   function loadAnimal(id) {
     const a = findItem(id); if (!a) return;
+    const mySeq = ++loadSeq;
     if ($('#loading span')) $('#loading span').textContent = 'Anatomi modeli oluşturuluyor…';
     $('#loading').classList.remove('hide');
     $$('.animal').forEach(b => b.classList.toggle('on', b.dataset.id === id));
     setTimeout(() => {
+      if (mySeq !== loadSeq) return;
       try {
         curAnimal = a;
         select(null);
@@ -787,7 +985,7 @@
           scene.remove(Anat.root);
           Anat.root.traverse(o => {
             if (o.geometry) o.geometry.dispose();
-            if (o.userData && o.userData.isScan) {
+            if (o.userData && (o.userData.isScan || o.userData.isPhotoSkin)) {
               const m = o.userData.xOrig || o.userData.orig || o.material;
               if (m && m.dispose) m.dispose();
             }
@@ -804,7 +1002,9 @@
             finalizeLoad(a, root, t0);
           } else {
             loadScanBuffer(a.scanKey, buf => {
+              if (mySeq !== loadSeq) return;
               gltfLoader.parse(buf, '', gltf => {
+                if (mySeq !== loadSeq) return;
                 scanCache[a.scanKey] = gltf;
                 buildScan(gltf, a);
                 finalizeLoad(a, root, t0);
@@ -817,7 +1017,18 @@
           }
         } else {
           a.build();
-          finalizeLoad(a, root, t0);
+          if (EXT_MODELS[a.id] && location.protocol !== 'file:') {
+            loadExtModel(a.id, gltf => {
+              if (mySeq !== loadSeq) return;
+              try { mountPhotoExterior(gltf, a); } catch (e) { console.warn('Photo exterior skipped:', e); }
+              finalizeLoad(a, root, t0);
+            }, () => {
+              if (mySeq !== loadSeq) return;
+              finalizeLoad(a, root, t0);
+            });
+          } else {
+            finalizeLoad(a, root, t0);
+          }
         }
       } catch (err) {
         console.error(err);
@@ -828,9 +1039,59 @@
   }
 
   /* ---------- Görünüm uygulamaları ---------- */
+  function syncViewModeUI() {
+    $$('#viewModeBar button').forEach(b => b.classList.toggle('on', b.dataset.vm === st.viewMode));
+  }
+  function setViewMode(mode) {
+    st.viewMode = mode;
+    if (mode === 'photo') {
+      st.layers.skin = true; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+      st.skinOp = 1.0;
+    } else if (mode === 'glass') {
+      st.layers.skin = true; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+      st.skinOp = 0.28;
+    } else {
+      st.layers.skin = false; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+      st.skinOp = 0.22;
+    }
+    if ($('#rSkin')) $('#rSkin').value = st.skinOp;
+    exitIsolation(true);
+    applyLayers();
+    applySkin();
+    syncViewModeUI();
+  }
+  function ensureInternalVisible(preferGlass = false) {
+    if (!curAnimal || curAnimal.isScan) return;
+    if (st.layers.skin && st.skinOp >= 0.92) {
+      setViewMode(preferGlass ? 'glass' : 'anat');
+    }
+  }
   function refreshAll() { applyLayers(); applySkin(); applyExplode(); applyClip(); applyXray(); applyWire(); }
   function applyLayers() { LAYER_NAMES.forEach(n => { if (Anat.layers[n]) Anat.layers[n].visible = st.layers[n]; }); $$('.layer').forEach(e => e.classList.toggle('on', st.layers[e.dataset.l])); rebuildPins(); }
-  function applySkin() { (Anat.skinMats || []).forEach(m => { m.opacity = st.skinOp; m.visible = st.skinOp > .005; }); $('#oSkin').textContent = Math.round(st.skinOp * 100) + '%'; }
+  function applySkin() {
+    const solid = st.skinOp >= 0.92 && !st.xray && st.theme !== 'ct' && st.theme !== 'thermal';
+    (Anat.skinMats || []).forEach(m => {
+      const wantTrans = !solid;
+      if (m.transparent !== wantTrans) { m.transparent = wantTrans; m.needsUpdate = true; }
+      m.depthWrite = solid;
+      m.opacity = solid ? 1.0 : st.skinOp;
+      m.visible = st.skinOp > .005;
+      const isPhoto = !!(m.userData && m.userData.isPhotoMat);
+      m.side = (isPhoto && !st.sect.on) ? T.FrontSide : T.DoubleSide;
+    });
+    if (Anat.layers && Anat.layers.skin) {
+      Anat.layers.skin.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = solid && st.layers.skin;
+        o.receiveShadow = solid && st.layers.skin;
+      });
+    }
+    if ($('#oSkin')) $('#oSkin').textContent = Math.round(st.skinOp * 100) + '%';
+    if (!st.layers.skin) st.viewMode = 'anat';
+    else if (st.skinOp >= 0.92) st.viewMode = 'photo';
+    else st.viewMode = 'glass';
+    syncViewModeUI();
+  }
   function applyExplode() { const k = st.exp * bodySize * .22; Anat.parts.forEach(p => { p.position.copy(p.userData.base).addScaledVector(p.userData.dir, k * p.userData.fac); }); $('#oExp').textContent = Math.round(st.exp * 100) + '%'; }
   function applyClip() {
     const s = st.sect, ax = { x: V(1, 0, 0), y: V(0, 1, 0), z: V(0, 0, 1) }[s.axis], ctr = bbox.getCenter(V()), half = bbox.getSize(V());
@@ -850,6 +1111,9 @@
       else if (s.axis === 'y') { sectGroup.rotation.x = Math.PI / 2; sectGroup.scale.set(half.x * pad || 1, half.z * pad || 1, 1); }
       else { sectGroup.scale.set(half.x * pad || 1, half.y * pad || 1, 1); }
     }
+    (Anat.skinMats || []).forEach(m => {
+      if (m.userData && m.userData.isPhotoMat) m.side = s.on ? T.DoubleSide : T.FrontSide;
+    });
     allMats().forEach(m => { if (!m.clippingPlanes || m.clippingPlanes[0] !== plane) { m.clippingPlanes = [plane]; m.needsUpdate = true; } });
   }
   function applyXray() {
@@ -876,6 +1140,7 @@
       }
     });
     if (st.sel) setHL(st.sel, true);
+    if (!useOverride) applySkin();
     applyClip();
     applyWire();
   }
@@ -1200,7 +1465,7 @@
       split.root2.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       split.root2 = null;
     }
-    const finish = builder => {
+    const finish = (builder, photoGltf) => {
       // Ana Anat durumunu koruyarak ikinci modeli oluştur
       const bak = { root: Anat.root, parts: Anat.parts, anim: Anat.anim, skinMats: Anat.skinMats, layers: Anat.layers, meta: Anat.meta };
       const r2 = new T.Group();
@@ -1208,7 +1473,13 @@
       LAYER_NAMES.forEach(n => { const g = new T.Group(); g.name = n; Anat.layers[n] = g; r2.add(g); });
       _seed = 7;
       builder();
-      Anat.skinMats.forEach(m => { m.opacity = .28; });
+      if (photoGltf) {
+        try { mountPhotoExterior(photoGltf, a); } catch (e) {}
+        Anat.skinMats.forEach(m => { m.transparent = false; m.depthWrite = true; m.opacity = 1; m.side = T.FrontSide; });
+        Anat.layers.skin.visible = true;
+      } else {
+        Anat.skinMats.forEach(m => { m.opacity = .28; });
+      }
       Anat.layers.muscle.visible = false; Anat.layers.vessel.visible = false; Anat.layers.nerve.visible = false;
       split.root2 = r2;
       scene2.add(r2);
@@ -1228,6 +1499,8 @@
           gltfLoader.parse(buf, '', gltf => { scanCache[a.scanKey] = gltf; finish(() => buildScan(gltf, a)); });
         });
       }
+    } else if (EXT_MODELS[a.id] && location.protocol !== 'file:') {
+      loadExtModel(a.id, gltf => finish(() => a.build(), gltf), () => finish(() => a.build()));
     } else finish(() => a.build());
   }
   function toggleSplit(on) {
@@ -1663,7 +1936,7 @@
   }
   function toggleBio(on) {
     bio.on = on !== undefined ? on : !bio.on;
-    if (bio.on) closeOtherClickModes('bio');
+    if (bio.on) { closeOtherClickModes('bio'); ensureInternalVisible(false); }
     if ($('#btnBio')) $('#btnBio').classList.toggle('on', bio.on);
     if ($('#bioBar')) $('#bioBar').classList.toggle('hide', !bio.on);
     if (!bio.on) {
@@ -2059,7 +2332,7 @@
   }
   function toggleSim(on) {
     sim.on = on !== undefined ? on : !sim.on;
-    if (sim.on) closeOtherClickModes('sim');
+    if (sim.on) { closeOtherClickModes('sim'); ensureInternalVisible(true); }
     if ($('#btnSim')) $('#btnSim').classList.toggle('on', sim.on);
     if ($('#simBar')) $('#simBar').classList.toggle('hide', !sim.on);
     if (sim.on) {
@@ -2373,7 +2646,7 @@
   }
   function toggleAusc(on) {
     ausc.on = on !== undefined ? on : !ausc.on;
-    if (ausc.on) closeOtherClickModes('ausc');
+    if (ausc.on) { closeOtherClickModes('ausc'); ensureInternalVisible(true); }
     if ($('#btnAusc')) $('#btnAusc').classList.toggle('on', ausc.on);
     if ($('#auscBar')) $('#auscBar').classList.toggle('hide', !ausc.on);
     if (ausc.on) {
@@ -2524,6 +2797,7 @@
     if ($('#btnFlow')) $('#btnFlow').classList.toggle('on', flow.on);
     if ($('#cFlow')) $('#cFlow').checked = flow.on;
     if (flow.on) {
+      ensureInternalVisible(true);
       st.layers.vessel = true; st.layers.nerve = true;
       applyLayers();
     }
@@ -2562,7 +2836,10 @@
   /* ---------- 🔩 Kırık (Fraktür) & Ortopedik Plak/Pin Osteosentez Simülatörü ---------- */
   function toggleOsteo(on) {
     osteo.on = on !== undefined ? on : !osteo.on;
-    if (osteo.on) closeOtherClickModes('osteo');
+    if (osteo.on) {
+      closeOtherClickModes('osteo');
+      ensureInternalVisible(false);
+    }
     if ($('#btnOsteo')) $('#btnOsteo').classList.toggle('on', osteo.on);
     if ($('#osteoBar')) $('#osteoBar').classList.toggle('hide', !osteo.on);
     if (osteo.on) {
@@ -2786,7 +3063,7 @@
   }
   function toggleBlock(on) {
     block.on = on !== undefined ? on : !block.on;
-    if (block.on) closeOtherClickModes('block');
+    if (block.on) { closeOtherClickModes('block'); ensureInternalVisible(true); }
     if ($('#btnBlock')) $('#btnBlock').classList.toggle('on', block.on);
     if ($('#blockBar')) $('#blockBar').classList.toggle('hide', !block.on);
     if (block.on) {
@@ -2847,7 +3124,7 @@
   /* ---------- 📡 Sanal Ultrasonografi (USG) Probu & Gerçek Zamanlı B-Mod / Doppler ---------- */
   function toggleUsg(on) {
     usg.on = on !== undefined ? on : !usg.on;
-    if (usg.on) closeOtherClickModes('usg');
+    if (usg.on) { closeOtherClickModes('usg'); ensureInternalVisible(true); }
     if ($('#btnUsg')) $('#btnUsg').classList.toggle('on', usg.on);
     if ($('#usgBar')) $('#usgBar').classList.toggle('hide', !usg.on);
     if (usg.on) {
@@ -2912,7 +3189,7 @@
   const USG_DESC = {
     heart: '<b>Sağ Parasternal 4-Boşluk Ekokardiyografi (8.5 MHz Phased-Array):</b> Sol ventrikül (LV), sağ ventrikül (RV), interventriküler septum ve mitral kapak yaprakçıklarının gerçek zamanlı sistolik/diyastolik hareketi.',
     liver: '<b>Subksifoid Hepatobiliyer Pencere (6.5 MHz Mikrokonveks):</b> Homojen orta-ekoik karaciğer parankimi içinde anekoik (siyah) lümenli safra kesesi ve hiperekoik duvarlı portal ven dalları.',
-    kidney: '<b>Sol/Sağ Параlumbal Renal Uzun Eksen (7.5 MHz):</b> Hiperekoik renal kapsül, hipoekoik renal korteks, anekoik medüller piramitler ve merkezde hiperekoik renal pelvis yağ dokusu.',
+    kidney: '<b>Sol/Sağ Paralumbal Renal Uzun Eksen (7.5 MHz):</b> Hiperekoik renal kapsül, hipoekoik renal korteks, anekoik medüller piramitler ve merkezde hiperekoik renal pelvis yağ dokusu.',
     bladder: '<b>Kaudal Abdominal Sistosentez Penceresi (7.5 MHz):</b> İnce hiperekoik duvarlı, tamamen anekoik (siyah) idrar dolu mesane lümeni ve derininde <b>distal akustik güçlenme (enhancement)</b> artefaktı.',
     bone: '<b>Yüzeyel Kas-İskelet & Kortikal Kemik (12 MHz Lineer):</b> Kas fasiyaları altında keskin <b>hiperekoik (parlak beyaz) kemik korteksi</b> ve ses dalgalarının tam yansımasına bağlı <b>distal akustik gölgelenme (shadowing)</b>.'
   };
@@ -3077,6 +3354,7 @@
     if (surg.on) {
       if (!savedCamBeforeTool) savedCamBeforeTool = { id: curAnimal && curAnimal.id, pos: camera.position.clone(), target: controls.target.clone() };
       closeOtherClickModes('surg');
+      ensureInternalVisible(true);
     }
     if ($('#btnSurg')) $('#btnSurg').classList.toggle('on', surg.on);
     if ($('#surgBar')) $('#surgBar').classList.toggle('hide', !surg.on);
@@ -3282,6 +3560,7 @@
   /* ---------- İnteraktif Anatomi Sınavı (Quiz Modu & Klinik Vaka Modu) ---------- */
   function startQuiz() {
     closeOtherClickModes('quiz');
+    ensureInternalVisible(false);
     quiz.on = true; quiz.ok = 0; quiz.tot = 0;
     $('#btnQuiz').classList.add('on');
     $('#quizBar').classList.remove('hide');
@@ -3353,9 +3632,9 @@
       if (on) {
         if (!m.userData.orig) {
           m.userData.orig = m.material;
-          if (m.userData.isScan && !st.xray && st.theme !== 'ct' && st.theme !== 'thermal' && m.material && m.material.clone) {
+          if ((m.userData.isScan || m.userData.isPhotoSkin) && !st.xray && st.theme !== 'ct' && st.theme !== 'thermal' && m.material && m.material.clone) {
             const hm = m.material.clone();
-            if (hm.emissive) { hm.emissive.setHex(0x00b4ff); hm.emissiveIntensity = .42; }
+            if (hm.emissive) { hm.emissive.setHex(0x00b4ff); hm.emissiveIntensity = m.userData.isPhotoSkin ? .32 : .42; }
             hm.clippingPlanes = [plane]; hm.wireframe = st.wire;
             m.material = hm;
           } else {
@@ -3363,7 +3642,7 @@
           }
         }
       } else if (m.userData.orig) {
-        if (m.userData.isScan && m.material && m.material !== MAT.hl && m.material !== m.userData.orig && m.material.dispose) m.material.dispose();
+        if ((m.userData.isScan || m.userData.isPhotoSkin) && m.material && m.material !== MAT.hl && m.material !== m.userData.orig && m.material.dispose) m.material.dispose();
         m.material = m.userData.orig; m.userData.orig = null;
       }
     });
@@ -3481,7 +3760,7 @@
       let o = h.object, ok = true; while (o && !(o.userData && o.userData.info)) { if (o.visible === false) ok = false; o = o.parent; }
       if (!o || !ok || o.visible === false) continue;
       if (h.object.material && h.object.material.visible === false) continue;
-      if (o.userData.info.layer === 'skin') { skinHit.push(o); continue; }
+      if (o.userData.info.layer === 'skin' && st.skinOp < 0.92) { skinHit.push(o); continue; }
       return o;
     }
     return skinHit[0] || null;
@@ -3562,9 +3841,11 @@
   $('#layers').innerHTML = LAYER_NAMES.map(n => `<div class="layer" data-l="${n}"><i class="dot" style="background:${LAYERS[n][2]}"></i><span>${LAYERS[n][0]}<br><small>${LAYERS[n][1]}</small></span><i class="eye"></i></div>`).join('');
   $$('.layer').forEach(e => e.onclick = () => { st.layers[e.dataset.l] = !st.layers[e.dataset.l]; exitIsolation(true); applyLayers(); });
   const PRE = { skeleton: ['bone'], muscle: ['muscle', 'bone'], organ: ['organ', 'bone', 'skin'], nerve: ['vessel', 'nerve', 'bone'], all: LAYER_NAMES, skin: ['skin'] };
+  $$('#viewModeBar button').forEach(b => b.onclick = () => setViewMode(b.dataset.vm));
   $$('.presets button').forEach(b => b.onclick = () => {
+    if (b.dataset.preset === 'skin') { setViewMode('photo'); return; }
     const on = PRE[b.dataset.preset]; LAYER_NAMES.forEach(n => st.layers[n] = on.includes(n)); exitIsolation(true);
-    if (b.dataset.preset === 'skin') st.skinOp = .95; else if (st.skinOp > .8) st.skinOp = curAnimal.cfg.skinOpacity ?? .32;
+    if (st.skinOp > .8) st.skinOp = curAnimal.cfg.skinOpacity ?? .28;
     $('#rSkin').value = st.skinOp; applyLayers(); applySkin();
   });
   $('#rSkin').oninput = e => { st.skinOp = +e.target.value; applySkin(); };
@@ -3595,7 +3876,7 @@
   if ($('#bioClose')) $('#bioClose').onclick = () => toggleBio(false);
 
   if ($('#btnPins')) $('#btnPins').onclick = e => { st.pins = !st.pins; e.currentTarget.classList.toggle('on', st.pins); rebuildPins(); };
-  if ($('#btnClinic')) $('#btnClinic').onclick = e => { st.clinic = !st.clinic; e.currentTarget.classList.toggle('on', st.clinic); rebuildClinic(); };
+  if ($('#btnClinic')) $('#btnClinic').onclick = e => { st.clinic = !st.clinic; e.currentTarget.classList.toggle('on', st.clinic); if (st.clinic) ensureInternalVisible(true); rebuildClinic(); };
   if ($('#btnMeas')) $('#btnMeas').onclick = () => toggleMeas();
   $$('#measBar .mMode').forEach(b => b.onclick = () => {
     meas.mode = b.dataset.m; meas.pts = [];
@@ -3927,6 +4208,7 @@
   window.__anat = {
     st, loadAnimal, ANIMALS, SCANS, setView, renderer, scene, camera, controls, keyLight: key,
     applyLayers, applyExplode, applyClip, applySkin, applyXray, select, pick, pickSurface,
+    setViewMode, ensureInternalVisible,
     flyTo, setAnatCompassView, rebuildPins, exitIsolation, exportSTL, closeOtherClickModes,
     setTheme, clearGroup, ausc, SCALE_CM, LAYERS, SPECIES_BPM,
     getCurAnimal: () => curAnimal, getBbox: () => bbox, getBodySize: () => bodySize,

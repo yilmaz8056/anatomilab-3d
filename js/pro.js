@@ -79,6 +79,8 @@
     const visLayers = Object.keys(A.st.layers).filter(k => A.st.layers[k]);
     if (visLayers.length) p.set('l', visLayers.join(','));
     if (A.st.theme && A.st.theme !== 'studio') p.set('th', A.st.theme);
+    if (A.st.viewMode && A.st.viewMode !== 'photo') p.set('vm', A.st.viewMode);
+    if (typeof A.st.skinOp === 'number' && A.st.skinOp < 0.99) p.set('sop', A.st.skinOp.toFixed(2));
     if (A.st.exp > 0.01) p.set('exp', A.st.exp.toFixed(2));
     const cp = A.camera.position, ct = A.controls.target;
     p.set('cam', [cp.x, cp.y, cp.z, ct.x, ct.y, ct.z].map(n => n.toFixed(3)).join(','));
@@ -648,7 +650,10 @@
 
   function toggleMpr(on) {
     mpr.on = on !== undefined ? on : !mpr.on;
-    if (mpr.on) A.closeOtherClickModes('mpr');
+    if (mpr.on) {
+      A.closeOtherClickModes('mpr');
+      if (A.ensureInternalVisible) A.ensureInternalVisible(true);
+    }
     if ($('#btnMpr')) $('#btnMpr').classList.toggle('on', mpr.on);
     if ($('#mprBar')) $('#mprBar').classList.toggle('hide', !mpr.on);
     if (mpr.on) {
@@ -796,7 +801,10 @@
 
   function togglePatho(on) {
     patho.on = on !== undefined ? on : !patho.on;
-    if (patho.on) A.closeOtherClickModes('patho');
+    if (patho.on) {
+      A.closeOtherClickModes('patho');
+      if (A.ensureInternalVisible) A.ensureInternalVisible(false);
+    }
     if ($('#btnPatho')) $('#btnPatho').classList.toggle('on', patho.on);
     if ($('#pathoBar')) $('#pathoBar').classList.toggle('hide', !patho.on);
     if (patho.on) {
@@ -1140,6 +1148,9 @@
     A.SCANS.forEach(s => out.push({ em: s.em, title: s.name, sub: s.latin, tag: '3B Tarama', run: () => A.loadAnimal(s.id) }));
     [
       ['🩻', 'MPR DICOM / BT-MR Kesit İstasyonu', '3 düzlem canlı Hounsfield (HU) tomografi', 'Pro Modül', () => toggleMpr(true)],
+      ['🦊', 'Fotogerçekçi Dış Görünüm (Katı 3B)', 'Orijinal PBR dokulu katı dış görünüm', 'Görünüm', () => A.setViewMode && A.setViewMode('photo')],
+      ['👻', 'Şeffaf Katman Görünümü (Glass)', 'Şeffaf dış kabuk içinde iskelet & organlar', 'Görünüm', () => A.setViewMode && A.setViewMode('glass')],
+      ['🦴', 'İç Anatomi Diseksiyon Görünümü', 'Dış örtü gizli tam iç sistem görünümü', 'Görünüm', () => A.setViewMode && A.setViewMode('anat')],
       ['🧬', '3B Canlı Klinik Patoloji Simülatörü', 'Evre I–IV hastalık ve organ deformasyonu', 'Pro Modül', () => togglePatho(true)],
       ['💓', 'ICU Vital Monitör (EKG / SpO₂ / EtCO₂)', 'Gerçek zamanlı yoğun bakım dalga izleri', 'Pro Modül', () => toggleMon(true)],
       ['🪒', 'Sanal Katman Soyma Bistürisi', 'Tıklayarak katman kaldır veya şeffaflaştır', 'Pro Modül', () => togglePeel(true)],
@@ -1276,7 +1287,10 @@
   }
   function toggleOsce(on, caseIdx) {
     osce.on = on !== undefined ? on : !osce.on;
-    if (osce.on) A.closeOtherClickModes('osce');
+    if (osce.on) {
+      A.closeOtherClickModes('osce');
+      if (A.ensureInternalVisible) A.ensureInternalVisible(false);
+    }
     if ($('#osceBar')) $('#osceBar').classList.toggle('hide', !osce.on);
     if ($('#btnOsceFromQuiz')) $('#btnOsceFromQuiz').classList.toggle('on', osce.on);
     if (osce.on) {
@@ -1666,6 +1680,8 @@
     }
   } catch (e) {}
   if (qs.get('th')) setTimeout(() => A.setTheme(qs.get('th')), 380);
+  if (qs.get('vm') && A.setViewMode) setTimeout(() => A.setViewMode(qs.get('vm')), 390);
+  else if (qs.get('sop') !== null && $('#rSkin')) setTimeout(() => { A.st.skinOp = Math.max(0, Math.min(1, +qs.get('sop'))); $('#rSkin').value = A.st.skinOp; A.applySkin(); }, 400);
   if (qs.get('mon') === '1') setTimeout(() => toggleMon(true), 450);
   if (qs.get('mpr') === '1') setTimeout(() => {
     if (qs.get('win') && $('#mprWin')) { mpr.win = qs.get('win'); $('#mprWin').value = mpr.win; }
