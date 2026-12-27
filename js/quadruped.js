@@ -17,7 +17,7 @@ const QUAD = {
     earH: .1, toes: 4, spread: .02, mcR: .5, phR: .42, claws: true, carn: true, wither: 1, hockSpur: .035,
     fore: { pts: [[.2, .66], [.32, .43], [.16, .27], [.24, .09], [.28, .03], [.35, 0]], R: [1.7, 1.55, 1.1, .75, .65, .8] },
     hind: { pts: [[-.42, .63], [-.46, .45], [-.28, .3], [-.5, .13], [-.45, .03], [-.37, 0]], R: [2.3, 2.1, 1.35, .8, .62, .8] },
-    view: { d: 2.95, t: [0, .38, 0] }
+    view: { d: 3.45, t: [-.04, .60, 0] }
   },
   cat: {
     id: 'cat', name: 'Kedi', latin: 'Felis catus', skin: 0xc79a62, hair: 0x8a6a40, skinOpacity: .16,
@@ -34,7 +34,7 @@ const QUAD = {
     earH: .05, toes: 4, spread: .0055, mcR: .5, phR: .42, claws: true, carn: true, wither: 1, hockSpur: .02,
     fore: { pts: [[.1, .33], [.17, .2], [.06, .14], [.12, .035], [.15, .015], [.19, 0]], R: [1.7, 1.5, 1.1, .8, .7, .85] },
     hind: { pts: [[-.22, .28], [-.28, .21], [-.2, .13], [-.3, .06], [-.26, .01], [-.2, 0]], R: [2.3, 2.0, 1.35, .8, .62, .8] },
-    view: { d: 2.15, t: [-.16, .20, 0] }
+    view: { d: 2.15, t: [-.06, .28, 0] }
   },
   horse: {
     id: 'horse', name: 'At', latin: 'Equus ferus caballus', skin: 0x8b4f2a, hair: 0x1c1410, mane: true, skinOpacity: .16,
@@ -51,7 +51,7 @@ const QUAD = {
     earH: .17, toes: 1, spread: 0, mcR: 1.0, phR: .8, claws: false, carn: false, wither: 1.15, hockSpur: .1, hoof: true, splint: true, herb: true,
     fore: { pts: [[.5, 1.5], [.7, 1.12], [.48, .95], [.62, .55], [.66, .22], [.74, .03]], R: [1.5, 1.45, 1.1, .75, .55, .6] },
     hind: { pts: [[-.9, 1.5], [-.82, 1.15], [-.45, .85], [-.88, .5], [-.85, .2], [-.8, .03]], R: [2.6, 2.3, 1.4, .8, .55, .6] },
-    view: { d: 6.45, t: [.08, 1.04, 0] }
+    view: { d: 6.75, t: [.06, 1.12, 0] }
   },
   cow: {
     id: 'cow', name: 'Sığır', latin: 'Bos taurus', skin: 0x7c482b, hair: 0x382012, skinOpacity: .16,
@@ -68,7 +68,7 @@ const QUAD = {
     earH: .14, toes: 2, spread: .032, mcR: .68, phR: .58, claws: false, carn: false, wither: 1.12, hockSpur: .085, hoof: true, herb: true, ruminant: true, horns: true,
     fore: { pts: [[.44, 1.32], [.60, .96], [.42, .78], [.52, .42], [.55, .17], [.61, .03]], R: [1.6, 1.5, 1.15, .8, .6, .65] },
     hind: { pts: [[-.82, 1.32], [-.75, .98], [-.42, .72], [-.78, .40], [-.75, .16], [-.70, .03]], R: [2.5, 2.2, 1.45, .85, .6, .65] },
-    view: { d: 4.8, t: [-.08, .82, 0] }
+    view: { d: 5.55, t: [.08, .88, 0] }
   }
 };
 

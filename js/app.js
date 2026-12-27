@@ -139,7 +139,7 @@
     }
   ];
 
-  const st = { exp: 0, skinOp: 1.0, viewMode: 'photo', anim: true, wire: false, xray: false, theme: 'studio', pins: false, clinic: false, iso: false, sel: null, layers: { skin: true, muscle: false, bone: true, organ: true, vessel: true, nerve: true }, sect: { on: false, axis: 'z', pos: 0, inv: false } };
+  const st = { exp: 0, skinOp: 1.0, viewMode: 'photo', anim: true, wire: false, xray: false, theme: 'studio', pins: false, clinic: false, iso: false, sel: null, layers: { skin: true, muscle: false, bone: false, organ: false, vessel: false, nerve: false }, sect: { on: false, axis: 'z', pos: 0, inv: false } };
   const quiz = { on: false, mode: 'std', target: null, ok: 0, tot: 0, timer: null };
   const meas = { on: false, mode: 'dist', pts: [], items: [], tempSpheres: [] };
   const split = { on: false, rightId: 'scan_cat', root2: null, bbox2: new T.Box3(), size2: 1 };
@@ -720,7 +720,7 @@
   /* ---------- Fotogerçekçi 3B Dış Görünüm Modelleri (CC0 PBR .glb) ---------- */
   const EXT_MODELS = {
     dog: {
-      ry: Math.PI / 2, scale: 0.72, ox: 0.08, oy: 0.0, oz: 0,
+      ry: Math.PI / 2, scale: 0.88, ox: -0.02, oy: 0.0, oz: 0,
       zones: [
         { name: 'Baş, Kulaklar ve Burun Aynası', latin: 'Regio capitis et auricularis', desc: 'Alman Çoban Köpeği (Canis lupus familiaris) mezosefalik baş profili, dik kulak kepçeleri ve nemli koyu burun aynası (rhinarium).', fn: (x, y) => x > 0.68 && y > 0.34 },
         { name: 'Boyun, Göğüs ve Yaka Kürkü', latin: 'Regio colli et pectoris', desc: 'Yoğun koruyucu kıl örtüsüyle kaplı boyun ve pektoral bölge.', fn: (x, y) => x > 0.56 && y > 0.24 },
@@ -731,7 +731,7 @@
       ]
     },
     cat: {
-      ry: Math.PI / 2, scale: 0.42, ox: -0.02, oy: 0.0, oz: 0,
+      ry: Math.PI / 2, scale: 0.45, ox: -0.02, oy: 0.0, oz: 0,
       zones: [
         { name: 'Baş, Feline Kulaklar ve Bıyık Yastığı', latin: 'Regio capitis et vibrissae', desc: 'Bengal tekir kedi (Felis catus) kısa yüzlü baş yapısı, yeşil irisli gözler, pembe burun derisi ve dik üçgen kulaklar.', fn: (x, y) => x > 0.68 && y > 0.34 },
         { name: 'Boyun ve Göğüs Kürkü', latin: 'Regio colli et pectoris', desc: 'Çizgili kolye desenli esnek boyun ve göğüs bölgesi.', fn: (x, y) => x > 0.56 && y > 0.26 },
@@ -742,7 +742,7 @@
       ]
     },
     horse: {
-      ry: Math.PI / 2, scale: 1.38, ox: 0.06, oy: 0.0, oz: 0,
+      ry: Math.PI / 2, scale: 1.62, ox: 0.14, oy: 0.0, oz: 0,
       zones: [
         { name: 'Baş, Burun Delikleri ve Kulaklar', latin: 'Regio capitis equina', desc: 'Doru at (Equus ferus caballus) uzun profilli baş, belirgin burun delikleri ve hareketli kulaklar.', fn: (x, y) => x > 0.72 && y > 0.42 },
         { name: 'Boyun ve Koyu Yele (Juba)', latin: 'Regio colli et juba', desc: 'Kaslı boyun hattı ve dökülen koyu renkli yele kılları.', fn: (x, y) => x > 0.56 && y > 0.36 },
@@ -753,7 +753,7 @@
       ]
     },
     cow: {
-      ry: Math.PI / 2, scale: 1.38, ox: 0.06, oy: 0.0, oz: 0,
+      ry: Math.PI / 2, scale: 1.50, ox: 0.28, oy: 0.0, oz: 0,
       zones: [
         { name: 'Baş, Boynuzlar ve Pembe Merme', latin: 'Regio capitis et planum nasolabiale', desc: 'Holstein süt ineği (Bos taurus) karakteristik siyah-beyaz baş maskesi, keratin boynuzlar ve nemli pembe merme.', fn: (x, y) => x > 0.72 && y > 0.40 },
         { name: 'Boyun ve Gerdan (Plica colli)', latin: 'Regio colli et palear', desc: 'Belirgin gerdan kıvrımlı güçlü boyun ve omuz geçişi.', fn: (x, y) => x > 0.58 && y > 0.34 },
@@ -764,7 +764,7 @@
       ]
     },
     eagle: {
-      ry: Math.PI / 2, scale: 0.78, ox: 0.05, oy: 0.58, oz: 0,
+      ry: Math.PI / 2, scale: 0.88, ox: 0.04, oy: 0.56, oz: 0,
       zones: [
         { name: 'Baş, Gözler ve Kancalı Sarı Gaga', latin: 'Caput et rhamphotheca', desc: 'Yırtıcı kuş baş tüyleri, keskin görme sağlayan iri gözler ve eti parçalayan kancalı keratin gaga.', fn: (x, y) => x > 0.70 && y > 0.52 },
         { name: 'Sol Kanat ve Uçuş Tüyleri', latin: 'Ala sinistra (Remiges)', desc: 'Birincil ve ikincil uçuş tüyleri ile geniş süzülme yüzeyi sağlayan sol kanat.', fn: (x, y, z) => z > 0.62 },
@@ -775,7 +775,7 @@
       ]
     },
     fish: {
-      ry: Math.PI / 2, scale: 0.57, ox: 0.05, oy: 0.30, oz: 0,
+      ry: Math.PI / 2, scale: 0.62, ox: 0.02, oy: 0.295, oz: 0,
       zones: [
         { name: 'Baş, Göz ve Operkulum', latin: 'Caput et operculum', desc: 'Gökkuşağı alabalığı (Oncorhynchus mykiss) hidrodinamik baş, ağız ve solungaç kapağı.', fn: x => x > 0.70 },
         { name: 'Kuyruk Yüzgeci (Çatallı)', latin: 'Pinna caudalis', desc: 'İleri itiş gücünün ana kaynağı olan esnek çatallı kuyruk yüzgeci.', fn: x => x < 0.22 },
@@ -925,9 +925,16 @@
       st.skinOp = a.cfg.skinOpacity ?? .32;
     } else {
       const vm = st.viewMode || 'photo';
-      if (vm === 'photo') { st.layers.skin = true; st.skinOp = 1.0; }
-      else if (vm === 'glass') { st.layers.skin = true; st.skinOp = 0.28; }
-      else { st.layers.skin = false; st.skinOp = 0.22; }
+      if (vm === 'photo') {
+        st.layers.skin = true; st.layers.muscle = false; st.layers.bone = false; st.layers.organ = false; st.layers.vessel = false; st.layers.nerve = false;
+        st.skinOp = 1.0;
+      } else if (vm === 'glass') {
+        st.layers.skin = true; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+        st.skinOp = 0.28;
+      } else {
+        st.layers.skin = false; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+        st.skinOp = 0.22;
+      }
     }
     $('#rSkin').value = st.skinOp;
     syncViewModeUI();
@@ -1045,7 +1052,7 @@
   function setViewMode(mode) {
     st.viewMode = mode;
     if (mode === 'photo') {
-      st.layers.skin = true; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
+      st.layers.skin = true; st.layers.bone = false; st.layers.organ = false; st.layers.vessel = false; st.layers.nerve = false; st.layers.muscle = false;
       st.skinOp = 1.0;
     } else if (mode === 'glass') {
       st.layers.skin = true; st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true; st.layers.muscle = false;
@@ -3848,7 +3855,14 @@
     if (st.skinOp > .8) st.skinOp = curAnimal.cfg.skinOpacity ?? .28;
     $('#rSkin').value = st.skinOp; applyLayers(); applySkin();
   });
-  $('#rSkin').oninput = e => { st.skinOp = +e.target.value; applySkin(); };
+  $('#rSkin').oninput = e => {
+    st.skinOp = +e.target.value;
+    if (curAnimal && !curAnimal.isScan && st.skinOp < 0.92 && !st.layers.bone && !st.layers.organ) {
+      st.layers.bone = true; st.layers.organ = true; st.layers.vessel = true; st.layers.nerve = true;
+      applyLayers();
+    }
+    applySkin();
+  };
   $('#rExp').oninput = e => { st.exp = +e.target.value; applyExplode(); };
   $('#cSect').onchange = e => { st.sect.on = e.target.checked; applyClip(); };
   $('#rSect').oninput = e => { st.sect.pos = +e.target.value; if (!st.sect.on) { st.sect.on = true; $('#cSect').checked = true; } applyClip(); };

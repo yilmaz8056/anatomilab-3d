@@ -48,8 +48,8 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 .spin{width:26px;height:26px;border:3px solid #2b3752;border-top-color:var(--acc);border-radius:50%;animation:s 0.8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 
-#stageTop{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:8}
-#title{pointer-events:auto;background:rgba(13,19,30,.82);backdrop-filter:blur(10px);border:1px solid rgba(38,50,74,.9);border-radius:11px;padding:5px 12px;min-width:165px;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#stageTop{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;z-index:8}
+#title{pointer-events:auto;flex:none;background:rgba(13,19,30,.82);backdrop-filter:blur(10px);border:1px solid rgba(38,50,74,.9);border-radius:11px;padding:5px 12px;min-width:222px;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #title .tRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #title b{font-size:17.5px;letter-spacing:.01em;line-height:1.15;color:#fff}
 #title i{display:block;color:var(--acc);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -57,7 +57,7 @@ body.theme-thermal #stage{background:radial-gradient(ellipse at 50% 38%,#231138 
 .selPill.hide{display:none}
 .vmBar{display:flex;gap:3px;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.07)}
 .vmBar.hide{display:none!important}
-.vmBar button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:2.5px 5px;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;line-height:1.2}
+.vmBar button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:2.5px 4px;font-size:9.8px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;line-height:1.2}
 .vmBar button:hover{color:#fff;border-color:#4b628c;background:var(--panel3)}
 .vmBar button.on{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:700;box-shadow:0 0 8px rgba(39,211,195,.32)}
 
@@ -504,11 +504,11 @@ body.atlas-light .repBox,body.atlas-light .repSnap{background:#fff;border-color:
 /* ===================== MOBİL & TABLET DUYARLILIK ===================== */
 @media(max-width:1380px){
   #app{grid-template-columns:256px 1fr 290px}
-  #title{min-width:168px;max-width:248px;padding:4px 9px}
+  #title{min-width:214px;max-width:248px;padding:4px 8px}
   .scanBtn{padding:5px 4px;gap:3px}
   .scanBtn .em{font-size:15px;width:16px}
   .scanBtn b{font-size:9.1px;letter-spacing:-0.02em}
-  #toolbar{padding:3px 5px;gap:2.5px;max-width:calc(100% - 178px)}
+  #toolbar{padding:3px 5px;gap:2.5px;max-width:calc(100% - 224px)}
   #toolbar button{padding:2.5px 5.5px;font-size:10.5px;height:24px}
   #moduleDock button{padding:3px 2px;min-width:28px}
   #moduleDock button i{font-size:12px}

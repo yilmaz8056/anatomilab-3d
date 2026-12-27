@@ -10,7 +10,7 @@ const FISH = {
     'İki odacıklı (Atrium + Ventriculus) venöz kalp: Sinus venosus → Atrium → Ventriculus → Bulbus arteriosus → Ventral aort',
     'Fizostom tip yüzme kesesi (Vesica natatoria), ~50 pilorik çekum (Caeca pylorica) ve omurga altı şerit opistonefros böbrek'
   ],
-  view: { d: 2.0, t: [-.05, .3, 0] }
+  view: { d: 2.65, t: [.02, .30, 0] }
 };
 
 function buildFish(c) {

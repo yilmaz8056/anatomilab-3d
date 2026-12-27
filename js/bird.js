@@ -10,7 +10,7 @@ const BIRD = {
     'Sternum karinası (Carina sterni / Keel), vücut ağırlığının %20\'sini aşan m. pectoralis ve m. supracoracoideus uçuş kaslarını taşır',
     'Çift odalı mide (Proventriculus + Ventriculus/Taşlık) ve tek yönlü parabronşiyal hava akışlı sabit akciğer + 9 hava kesesi sistemi vardır'
   ],
-  view: { d: 2.8, t: [0, .5, 0] }
+  view: { d: 3.2, t: [.04, .56, 0] }
 };
 
 let _featherGeo = null;

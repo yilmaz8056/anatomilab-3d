@@ -1032,6 +1032,10 @@
   }
   function peelPart(p, forceMode) {
     if (!p) return;
+    if (p.userData && p.userData.info && p.userData.info.layer === 'skin' && !A.st.layers.bone && !A.st.layers.organ) {
+      A.st.layers.bone = true; A.st.layers.organ = true; A.st.layers.vessel = true; A.st.layers.nerve = true;
+      A.applyLayers();
+    }
     const mode = forceMode || peel.mode;
     if (mode === 'hide') {
       peel.stack.push({ p, type: 'hide' });
